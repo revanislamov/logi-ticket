@@ -1,5 +1,5 @@
 name: logi_ticket
-description: "A new Flutter project."
+description: "Logi Group daxili tapşırıq tətbiqi"
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -29,3 +29,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+  assets:
+    - assets/icons/
+  fonts:
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest.ttf
