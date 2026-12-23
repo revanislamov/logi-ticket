@@ -1,0 +1,56 @@
+# --- Sirlər: heç vaxt git-ə düşməsin ---
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+**/android/key.properties
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*credentials*.json
+*.token
+
+# --- Flutter / Dart ---
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/doc/api/
+/coverage/
+app.*.symbols
+app.*.map.json
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/local.properties
+/android/.gradle/
+
+# --- Firebase / Node ---
+.firebase/
+.runtimeconfig.json
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+database-debug*.log
+pubsub-debug*.log
+/emulator-data/
+node_modules/
+
+# --- Alətlər / IDE ---
+.claude/settings.local.json
+.playwright-mcp/
+.idea/
+*.iml
+.vscode/*
+!.vscode/launch.json
+.DS_Store
+*.log
+*.swp
