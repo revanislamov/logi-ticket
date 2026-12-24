@@ -6,10 +6,10 @@ Son yenilənmə: 2026-12-24
 - [x] Flutter, Chromium, scrcpy, firebase-tools, flutterfire, pluginlər
 - [x] Firebase emulyatorları, bağlı qaydalar, web Firestore sınağı
 - [x] Dizayn sistemi, SVG ikonlar, nümunə ekran (Chromium)
-- [ ] **İstifadəçi:** `scripts/android-licenses.sh`
-- [ ] SDK paketləri, `logi_pixel`, `flutter doctor -v`
-- [ ] Android emulyatorda nümunə ekran və Firestore sınağı
-- [ ] **İstifadəçi:** `firebase login`, layihə ID-si, Firestore regionu
+- [x] Android lisenziyası, SDK paketləri, `logi_pixel`, `flutter doctor -v` təmiz
+- [x] Android emulyatorda nümunə ekran və Firestore sınağı
+- [x] `firebase login`
+- [ ] **İstifadəçi:** konsolda şərtləri qəbul edib layihəni yaratmaq (təklif: `logi-ticket-az`), Firestore regionunu təsdiqləmək (təklif: `europe-west3`, sonra dəyişmir)
 - [ ] `flutterfire configure` (android, web)
 - [ ] **Razılıq lazımdır:** GitHub private repo və push
 
@@ -25,7 +25,8 @@ Son yenilənmə: 2026-12-24
 PATH iki yerdədir: `~/.zshrc` (sonda, "logi-ticket" bloku) və `~/.config/fish/conf.d/flutter-android.fish`.
 Sistemin standart Java-sı 17-dir (Android build). Firestore emulyatoru JDK 25 istəyir, onu `scripts/emulators.sh` özü seçir.
 
-## Lisenziyadan sonra
+## Android SDK-nı yenidən qurmaq
+Əvvəl `scripts/android-licenses.sh`, sonra:
 ```
 sdkmanager "platform-tools" "emulator" "platforms;android-36" "build-tools;36.0.0" \
   "ndk;28.2.13676358" "system-images;android-36;google_apis;x86_64"
