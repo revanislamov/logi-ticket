@@ -1,8 +1,49 @@
 rules_version = '2';
 
-// Başlanğıc vəziyyət: hər şey bağlıdır. İcazələr funksiya mərhələsində rollara görə açılacaq.
+// ===============================================================
+// Data modeli
+// ===============================================================
+// Collection: users
+// Document ID: Firebase Auth uid
+// Fields (hamısı məcburi, yalnız Cloud Functions yazır):
+//   - name: string (2-80)
+//   - email: string, dəyişmir
+//   - role: 'director' | 'itLead' | 'techLead' | 'it' | 'technician' | 'sales'
+//   - active: bool, false olanda bütün giriş dərhal kəsilir
+//   - createdAt, updatedAt: timestamp
+//   - createdBy: string (uid) | null
+//
+// Rol və aktivlik hər sorğuda users sənədindən oxunur, tokendən yox.
+// Buna görə rolun dəyişməsi və hesabın bağlanması dərhal işləyir.
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Sənəd yoxdursa, get() xəta verir və icazə rədd olunur.
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isDirector() {
+      return isAuthenticated() && me().active == true && me().role == 'director';
+    }
+
+    match /users/{uid} {
+      // İşçi yalnız öz sənədini görür (bağlı hesab da, səbəbi göstərmək üçün).
+      allow read: if isOwner(uid) || isDirector();
+      // Hesab və rol yalnız createUser, updateUser funksiyaları ilə dəyişir.
+      allow write: if false;
+    }
+
+    // Qalan hər şey bağlıdır.
     match /{document=**} {
       allow read, write: if false;
     }

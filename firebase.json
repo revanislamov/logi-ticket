@@ -1,7 +1,7 @@
 {
   "firestore": { "rules": "firebase/firestore.rules", "indexes": "firebase/firestore.indexes.json" },
   "storage": { "rules": "firebase/storage.rules" },
-  "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", ".git", "*.log"] }],
+  "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", ".git", "*.log", "test", "scripts"] }],
   "emulators": {
     "singleProjectMode": true,
     "auth": { "host": "127.0.0.1", "port": 9099 },
