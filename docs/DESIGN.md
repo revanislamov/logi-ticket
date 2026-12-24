@@ -19,9 +19,14 @@ Kod: `lib/core/theme/logi_colors.dart`, `lib/core/theme/logi_theme.dart`. Nümun
 | inkMuted | `#4A515C` | `#BAC1CB` | ikinci dərəcəli mətn |
 | outline | `#7A828E` | `#8A929E` | sahə çərçivəsi |
 | cable | `#B4BBC6` | `#505864` | saat xəttindəki kabel |
-| action | `#C4122F` | `#D01F3B` | əsas addım düyməsi |
+| action | `#CA3438` | `#CA3438` | əsas addım düyməsi |
 
-Qırmızı müvəqqəti seçimdir. Logi Group-un rəsmi rəng kodu gələndə yalnız `action` dəyişir.
+`action` loqodakı əsas qırmızıdır. Loqodakı ikinci, açıq qırmızı (`#ED3237`) ağ mətnlə 4.5:1 vermir, ona görə yalnız loqoda qalır.
+
+## Loqo
+- `LogiLogo` (`lib/core/widgets/logi_logo.dart`): tünd fonda orijinal, açıq fonda yazısı `ink` rəngində variant
+- Orijinal: `docs/design/brand/logo-original.png`. Tətbiq ikonu və favicon `docs/design/brand/mark.svg`-dən yığılıb
+- Rəngli və ya status kartının üstünə qoyulmur
 
 ## Statuslar
 | Status | İkon | Açıq (fon / mətn) | Tünd (fon / mətn) |

@@ -13,6 +13,9 @@ class AppLocalizationsAz extends AppLocalizations {
   String get appTitle => 'Logi Ticket';
 
   @override
+  String get companyName => 'Logi Group';
+
+  @override
   String get statusNew => 'Yeni';
 
   @override

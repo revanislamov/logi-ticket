@@ -97,6 +97,12 @@ abstract class AppLocalizations {
   /// **'Logi Ticket'**
   String get appTitle;
 
+  /// No description provided for @companyName.
+  ///
+  /// In az, this message translates to:
+  /// **'Logi Group'**
+  String get companyName;
+
   /// No description provided for @statusNew.
   ///
   /// In az, this message translates to:

@@ -5,6 +5,7 @@ import '../../../core/theme/logi_theme.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/widgets/cable_timeline.dart';
 import '../../../core/widgets/floating_nav.dart';
+import '../../../core/widgets/logi_logo.dart';
 import '../../../core/widgets/week_strip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../tasks/domain/task_category.dart';
@@ -64,6 +65,8 @@ class _ShowcaseScreenState extends ConsumerState<ShowcaseScreen> {
     final today = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(l.showcaseGreeting, style: context.text.titleMedium),
+        const SizedBox(height: 8),
         Text(
           l.showcaseHeadline(samples.length),
           style: context.text.displayMedium,
@@ -164,12 +167,8 @@ class _ShowcaseScreenState extends ConsumerState<ShowcaseScreen> {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          l.showcaseGreeting,
-                          style: context.text.titleMedium,
-                        ),
-                      ),
+                      const LogiLogo(),
+                      const Spacer(),
                       IconButton(
                         tooltip: l.themeToggle,
                         icon: const Icon(Icons.contrast),

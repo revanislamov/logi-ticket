@@ -1,6 +1,7 @@
 {
   "@@locale": "az",
   "appTitle": "Logi Ticket",
+  "companyName": "Logi Group",
   "statusNew": "Yeni",
   "statusOnWay": "Yolda",
   "statusInProgress": "İşdə",
