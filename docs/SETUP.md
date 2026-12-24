@@ -75,7 +75,7 @@ Canlıda eyni 6 hesab var (e-poçt/parol girişi açıqdır). Qalan işlər: Fun
 
 Telefon üçün APK (canlıya qoşulur):
 ```
-flutter build apk --release --target-platform android-arm64,android-arm
+scripts/build-apk.sh
 ```
 Hələlik bu kompüterin debug açarı ilə imzalanır. Play Store və ya başqa kompüter üçün ayrıca keystore lazımdır.
 
