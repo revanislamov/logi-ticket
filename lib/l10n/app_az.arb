@@ -25,7 +25,13 @@
   "categoryCheckup": "Baxış",
   "showcaseGreeting": "Salam, Əli",
   "showcaseHeadline": "Bu gün {count} tapşırığın var",
-  "@showcaseHeadline": { "placeholders": { "count": { "type": "int" } } },
+  "@showcaseHeadline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "showcaseFlow": "Tapşırığın gedişi",
   "showcaseStatuses": "Statuslar",
   "showcaseIcons": "İş növləri",
@@ -38,5 +44,63 @@
   "sampleServerTitle": "Server şkafında kabelləri yığ",
   "sampleServerPlace": "Port Baku, texniki otaq",
   "sampleCheckupTitle": "Aylıq yanğın sistemi baxışı",
-  "sampleCheckupPlace": "Xətai anbarı, açar gözlənilir"
+  "sampleCheckupPlace": "Xətai anbarı, açar gözlənilir",
+  "navUsers": "İşçilər",
+  "back": "Geri",
+  "signOut": "Çıxış",
+  "roleDirector": "Müdir",
+  "roleItLead": "IT Lead",
+  "roleTechLead": "Texniklərin başçısı",
+  "roleIt": "IT",
+  "roleTechnician": "Texnik",
+  "roleSales": "Satış",
+  "loginTitle": "Daxil ol",
+  "loginAction": "Daxil ol",
+  "loginHelp": "Hesabı müdir açır. Parolu unutmusansa, müdirə de, yenisini versin.",
+  "noAccessTitle": "Hesabın bağlıdır",
+  "noAccessBody": "Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, müdirə de.",
+  "fieldEmail": "E-poçt",
+  "fieldEmailError": "E-poçtu düzgün yaz, məsələn: ad@logi.az",
+  "fieldPassword": "Parol",
+  "fieldPasswordEmpty": "Parolu yaz",
+  "fieldPasswordError": "Parol ən azı 8 simvol olmalıdır",
+  "fieldPasswordHelper": "Ən azı 8 simvol. Bu parolu işçiyə özün deyirsən.",
+  "fieldFirstPassword": "İlk parol",
+  "fieldNewPassword": "Yeni parol",
+  "fieldNewPasswordHelper": "Dəyişmirsənsə, boş saxla. Dəyişəndə işçi yenidən daxil olmalıdır.",
+  "passwordShow": "Parolu göstər",
+  "passwordHide": "Parolu gizlət",
+  "fieldName": "Ad və soyad",
+  "fieldNameError": "Ad 2-80 simvol olmalıdır",
+  "fieldRole": "Rol",
+  "homeGreeting": "Salam, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksEmptyTitle": "Tapşırıq yoxdur",
+  "tasksEmptyBody": "Sənə tapşırıq veriləndə burada görünəcək.",
+  "usersTitle": "İşçilər",
+  "userAdd": "İşçi əlavə et",
+  "userNewTitle": "Yeni işçi",
+  "userCreateAction": "Hesabı aç",
+  "userSaveAction": "Yadda saxla",
+  "userCreated": "Hesab açıldı",
+  "userSaved": "Yadda saxlanıldı",
+  "userBlocked": "Bağlı",
+  "userActive": "Hesab açıqdır",
+  "userActiveHelp": "Söndürsən, işçi dərhal tətbiqdən çıxarılır.",
+  "userNotFoundTitle": "İşçi tapılmadı",
+  "userNotFoundBody": "Bu hesab siyahıda yoxdur.",
+  "errorInvalidCredentials": "E-poçt və ya parol səhvdir.",
+  "errorAccountBlocked": "Hesabın bağlıdır. Müdirə de.",
+  "errorTooManyAttempts": "Çox cəhd etdin. Bir neçə dəqiqə gözlə, sonra yenidən yoxla.",
+  "errorOffline": "İnternet yoxdur. Bağlantını yoxla və yenidən cəhd et.",
+  "errorEmailTaken": "Bu e-poçtla hesab artıq var.",
+  "errorNotAllowed": "Bunu etməyə icazən yoxdur.",
+  "errorInvalidInput": "Məlumatı yoxla: sahələrdən biri düzgün deyil.",
+  "errorUnknown": "Alınmadı. Yenidən cəhd et."
 }

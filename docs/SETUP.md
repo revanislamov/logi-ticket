@@ -12,6 +12,8 @@ Son yenilənmə: 2026-12-24
 - [x] Canlı layihə `logi-ticket-az-a272f` (Spark), Android və web app-ları qeydiyyatdadır
 - [x] Firestore bazası: `europe-west3` (Frankfurt), pulsuz limit. Qayda yüklənməyib, standart olaraq hər şey bağlıdır
 - [x] Android paket adı: `az.logigroup.ticket`
+- [x] Hesablar: giriş, rollar, müdir üçün işçi idarəsi (yalnız emulyatorda, canlıya yüklənməyib)
+- [ ] Növbəti: tapşırıqlar və tapşırıq içi çat
 - GitHub: istifadəçi push istəmir (2026-12-24), kod yalnız bu kompüterdədir
 
 Region ölçmə ilə seçilib (istifadəçinin internetindən, median): Frankfurt 67 ms, Varşava 76, Tel-Əviv 125, Dammam 164, Doha 174. Functions da `europe-west3`-də olmalıdır.
@@ -54,6 +56,22 @@ for p in 9099 5001 8080 9199; do adb reverse tcp:$p tcp:$p; done
 flutter run --dart-define=EMULATOR_HOST=127.0.0.1
 scrcpy
 ```
+
+## Hesablar və testlər
+Parollar `.env.local`-dadır (git-ə düşmür, nümunə: `.env.example`).
+```
+scripts/seed.sh            # müdir + hər rol üçün bir işçi, emulators.sh açıq olmalıdır
+flutter test               # vahid və widget testləri
+scripts/test-backend.sh    # funksiyalar və qaydalar, emulators.sh bağlı olmalıdır
+scripts/test-e2e.sh        # Android-də tam axın: emulators.sh, seed.sh və logi_pixel lazımdır
+```
+Test hesabları: `admin@`, `itlead@`, `bastexnik@`, `it@`, `texnik@`, `satis@logi.az`.
+- Hesabı yalnız `createUser`, `updateUser`, `setUserPassword` funksiyaları yazır, client `users`-ə yaza bilmir
+- Dizayn nümunəsi `/showcase` ünvanındadır, release-də yoxdur
+- Emulyatorun saxta `apiKey`-i "A" + 38 simvol olmalıdır. Başqa formatda Android funksiyanı serverə göndərmir
+- `test-e2e.sh` hər dəfə emulyatorda bir `e2e<vaxt>@logi.az` hesabı yaradır
+
+Canlıya keçməzdən əvvəl: Functions üçün Blaze (istifadəçi razılığı ilə), Auth-da özünə hesab açmağı bağlamaq, müdir üçün yeni parol, qaydaların yenidən yoxlanması.
 
 ## Firestore sınağı
 `flutter run -t tool/firestore_smoke.dart` emulyatora yazıb oxuyur. Qaydalar bağlı olduğu üçün `permission-denied` düzgün nəticədir.

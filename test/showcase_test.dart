@@ -1,17 +1,11 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logi_ticket/app.dart';
 import 'package:logi_ticket/core/theme/logi_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> _pump(WidgetTester tester, Size size) async {
-  tester.view
-    ..physicalSize = size
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(const ProviderScope(child: LogiTicketApp()));
-  await tester.pumpAndSettle();
-}
+import 'support/fakes.dart';
+
+Future<void> _pump(WidgetTester tester, Size size) =>
+    pumpApp(tester, auth: FakeAuth(), size: size, location: '/showcase');
 
 void main() {
   for (final size in const [Size(360, 740), Size(412, 915), Size(1280, 900)]) {

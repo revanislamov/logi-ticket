@@ -4,6 +4,7 @@ Logi Group üçün daxili tapşırıq tətbiqi (Android + web). Flutter + Fireba
 
 ```
 scripts/emulators.sh            # Firebase emulyatorları, UI: http://127.0.0.1:4000
+scripts/seed.sh                 # test hesabları (.env.local lazımdır)
 flutter run -d chrome           # web
 flutter emulators --launch logi_pixel && flutter run -d emulator-5554
 ```

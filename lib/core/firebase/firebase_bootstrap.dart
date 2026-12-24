@@ -7,6 +7,10 @@ import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
 
+/// Funksiyalar Firestore ilə eyni regiondadır.
+FirebaseFunctions get firebaseFunctions =>
+    FirebaseFunctions.instanceFor(region: 'europe-west3');
+
 const _hostOverride = String.fromEnvironment('EMULATOR_HOST');
 
 /// Android emulyatorunda kompüter 10.0.2.2 ünvanındadır. Real telefonda
@@ -18,8 +22,10 @@ String get emulatorHost {
 }
 
 /// Yalnız emulyator üçün saxta açarlar. "demo-" ID-si canlı Firebase-ə çıxmır.
+/// Açar 'A' + 38 simvol olmalıdır: Android SDK başqa formatda funksiyanı
+/// serverə göndərmədən rədd edir.
 const _demoOptions = FirebaseOptions(
-  apiKey: 'demo-key',
+  apiKey: 'A-demo-key-emulator-only-00000000000000',
   appId: '1:000000000000:web:0000000000000000000000',
   messagingSenderId: '000000000000',
   projectId: 'demo-logi-ticket',
@@ -46,7 +52,7 @@ Future<void> bootstrapFirebase() async {
     8080,
     automaticHostMapping: false,
   );
-  FirebaseFunctions.instance.useFunctionsEmulator(
+  firebaseFunctions.useFunctionsEmulator(
     host,
     5001,
     automaticHostMapping: false,

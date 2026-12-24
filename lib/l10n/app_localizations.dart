@@ -318,6 +318,312 @@ abstract class AppLocalizations {
   /// In az, this message translates to:
   /// **'Xətai anbarı, açar gözlənilir'**
   String get sampleCheckupPlace;
+
+  /// No description provided for @navUsers.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçilər'**
+  String get navUsers;
+
+  /// No description provided for @back.
+  ///
+  /// In az, this message translates to:
+  /// **'Geri'**
+  String get back;
+
+  /// No description provided for @signOut.
+  ///
+  /// In az, this message translates to:
+  /// **'Çıxış'**
+  String get signOut;
+
+  /// No description provided for @roleDirector.
+  ///
+  /// In az, this message translates to:
+  /// **'Müdir'**
+  String get roleDirector;
+
+  /// No description provided for @roleItLead.
+  ///
+  /// In az, this message translates to:
+  /// **'IT Lead'**
+  String get roleItLead;
+
+  /// No description provided for @roleTechLead.
+  ///
+  /// In az, this message translates to:
+  /// **'Texniklərin başçısı'**
+  String get roleTechLead;
+
+  /// No description provided for @roleIt.
+  ///
+  /// In az, this message translates to:
+  /// **'IT'**
+  String get roleIt;
+
+  /// No description provided for @roleTechnician.
+  ///
+  /// In az, this message translates to:
+  /// **'Texnik'**
+  String get roleTechnician;
+
+  /// No description provided for @roleSales.
+  ///
+  /// In az, this message translates to:
+  /// **'Satış'**
+  String get roleSales;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Daxil ol'**
+  String get loginTitle;
+
+  /// No description provided for @loginAction.
+  ///
+  /// In az, this message translates to:
+  /// **'Daxil ol'**
+  String get loginAction;
+
+  /// No description provided for @loginHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesabı müdir açır. Parolu unutmusansa, müdirə de, yenisini versin.'**
+  String get loginHelp;
+
+  /// No description provided for @noAccessTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesabın bağlıdır'**
+  String get noAccessTitle;
+
+  /// No description provided for @noAccessBody.
+  ///
+  /// In az, this message translates to:
+  /// **'Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, müdirə de.'**
+  String get noAccessBody;
+
+  /// No description provided for @fieldEmail.
+  ///
+  /// In az, this message translates to:
+  /// **'E-poçt'**
+  String get fieldEmail;
+
+  /// No description provided for @fieldEmailError.
+  ///
+  /// In az, this message translates to:
+  /// **'E-poçtu düzgün yaz, məsələn: ad@logi.az'**
+  String get fieldEmailError;
+
+  /// No description provided for @fieldPassword.
+  ///
+  /// In az, this message translates to:
+  /// **'Parol'**
+  String get fieldPassword;
+
+  /// No description provided for @fieldPasswordEmpty.
+  ///
+  /// In az, this message translates to:
+  /// **'Parolu yaz'**
+  String get fieldPasswordEmpty;
+
+  /// No description provided for @fieldPasswordError.
+  ///
+  /// In az, this message translates to:
+  /// **'Parol ən azı 8 simvol olmalıdır'**
+  String get fieldPasswordError;
+
+  /// No description provided for @fieldPasswordHelper.
+  ///
+  /// In az, this message translates to:
+  /// **'Ən azı 8 simvol. Bu parolu işçiyə özün deyirsən.'**
+  String get fieldPasswordHelper;
+
+  /// No description provided for @fieldFirstPassword.
+  ///
+  /// In az, this message translates to:
+  /// **'İlk parol'**
+  String get fieldFirstPassword;
+
+  /// No description provided for @fieldNewPassword.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni parol'**
+  String get fieldNewPassword;
+
+  /// No description provided for @fieldNewPasswordHelper.
+  ///
+  /// In az, this message translates to:
+  /// **'Dəyişmirsənsə, boş saxla. Dəyişəndə işçi yenidən daxil olmalıdır.'**
+  String get fieldNewPasswordHelper;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In az, this message translates to:
+  /// **'Parolu göstər'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In az, this message translates to:
+  /// **'Parolu gizlət'**
+  String get passwordHide;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In az, this message translates to:
+  /// **'Ad və soyad'**
+  String get fieldName;
+
+  /// No description provided for @fieldNameError.
+  ///
+  /// In az, this message translates to:
+  /// **'Ad 2-80 simvol olmalıdır'**
+  String get fieldNameError;
+
+  /// No description provided for @fieldRole.
+  ///
+  /// In az, this message translates to:
+  /// **'Rol'**
+  String get fieldRole;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In az, this message translates to:
+  /// **'Salam, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @tasksEmptyTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq yoxdur'**
+  String get tasksEmptyTitle;
+
+  /// No description provided for @tasksEmptyBody.
+  ///
+  /// In az, this message translates to:
+  /// **'Sənə tapşırıq veriləndə burada görünəcək.'**
+  String get tasksEmptyBody;
+
+  /// No description provided for @usersTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçilər'**
+  String get usersTitle;
+
+  /// No description provided for @userAdd.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi əlavə et'**
+  String get userAdd;
+
+  /// No description provided for @userNewTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni işçi'**
+  String get userNewTitle;
+
+  /// No description provided for @userCreateAction.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesabı aç'**
+  String get userCreateAction;
+
+  /// No description provided for @userSaveAction.
+  ///
+  /// In az, this message translates to:
+  /// **'Yadda saxla'**
+  String get userSaveAction;
+
+  /// No description provided for @userCreated.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesab açıldı'**
+  String get userCreated;
+
+  /// No description provided for @userSaved.
+  ///
+  /// In az, this message translates to:
+  /// **'Yadda saxlanıldı'**
+  String get userSaved;
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In az, this message translates to:
+  /// **'Bağlı'**
+  String get userBlocked;
+
+  /// No description provided for @userActive.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesab açıqdır'**
+  String get userActive;
+
+  /// No description provided for @userActiveHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Söndürsən, işçi dərhal tətbiqdən çıxarılır.'**
+  String get userActiveHelp;
+
+  /// No description provided for @userNotFoundTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi tapılmadı'**
+  String get userNotFoundTitle;
+
+  /// No description provided for @userNotFoundBody.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu hesab siyahıda yoxdur.'**
+  String get userNotFoundBody;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In az, this message translates to:
+  /// **'E-poçt və ya parol səhvdir.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorAccountBlocked.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesabın bağlıdır. Müdirə de.'**
+  String get errorAccountBlocked;
+
+  /// No description provided for @errorTooManyAttempts.
+  ///
+  /// In az, this message translates to:
+  /// **'Çox cəhd etdin. Bir neçə dəqiqə gözlə, sonra yenidən yoxla.'**
+  String get errorTooManyAttempts;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In az, this message translates to:
+  /// **'İnternet yoxdur. Bağlantını yoxla və yenidən cəhd et.'**
+  String get errorOffline;
+
+  /// No description provided for @errorEmailTaken.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu e-poçtla hesab artıq var.'**
+  String get errorEmailTaken;
+
+  /// No description provided for @errorNotAllowed.
+  ///
+  /// In az, this message translates to:
+  /// **'Bunu etməyə icazən yoxdur.'**
+  String get errorNotAllowed;
+
+  /// No description provided for @errorInvalidInput.
+  ///
+  /// In az, this message translates to:
+  /// **'Məlumatı yoxla: sahələrdən biri düzgün deyil.'**
+  String get errorInvalidInput;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In az, this message translates to:
+  /// **'Alınmadı. Yenidən cəhd et.'**
+  String get errorUnknown;
 }
 
 class _AppLocalizationsDelegate

@@ -100,14 +100,52 @@ abstract final class LogiTheme {
           foregroundColor: c.ink,
         ),
       ),
+      chipTheme: ChipThemeData(
+        color: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? c.selected : c.surface,
+        ),
+        labelStyle: text.labelMedium!.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? c.onSelected : c.ink,
+          ),
+        ),
+        checkmarkColor: c.onSelected,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        shape: pill,
+        side: BorderSide.none,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: c.selected,
+        contentTextStyle: text.bodyLarge!.copyWith(color: c.onSelected),
+      ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: c.surface,
         contentPadding: const EdgeInsets.all(20),
+        labelStyle: text.bodyLarge!.copyWith(color: c.inkMuted),
+        floatingLabelStyle: text.bodyLarge!.copyWith(color: c.ink),
+        helperStyle: text.bodyMedium!.copyWith(color: c.inkMuted),
+        helperMaxLines: 3,
+        errorStyle: text.bodyMedium!.copyWith(
+          color: c.ink,
+          fontWeight: FontWeight.w600,
+        ),
+        errorMaxLines: 3,
         hintStyle: text.bodyLarge!.copyWith(color: c.inkMuted),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LogiSize.fieldRadius),
           borderSide: BorderSide(color: c.outline),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LogiSize.fieldRadius),
+          borderSide: BorderSide(color: c.ink, width: 2),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LogiSize.fieldRadius),
+          borderSide: BorderSide(color: c.ink, width: 3),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LogiSize.fieldRadius),
