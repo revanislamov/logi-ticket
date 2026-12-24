@@ -10,11 +10,11 @@ Son yenilənmə: 2026-12-24
 - [x] Android emulyatorda nümunə ekran və Firestore sınağı
 - [x] `firebase login`
 - [x] Canlı layihə `logi-ticket-az-a272f` (Spark), Android və web app-ları qeydiyyatdadır
-- [x] Firestore bazası: `europe-west3` (Frankfurt), pulsuz limit. Qayda yüklənməyib, standart olaraq hər şey bağlıdır
+- [x] Firestore bazası: `europe-west3` (Frankfurt), pulsuz limit. Qaydalar yüklənib (2026-12-24)
 - [x] Android paket adı: `az.logigroup.ticket`
-- [x] Hesablar: giriş, rollar, müdir üçün işçi idarəsi (yalnız emulyatorda, canlıya yüklənməyib)
+- [x] Hesablar: giriş, rollar, müdir üçün işçi idarəsi (canlıda giriş, siyahı və profil işləyir; hesab açmaq və dəyişmək Functions tələb edir, Blaze yoxdur)
 - [ ] Növbəti: tapşırıqlar və tapşırıq içi çat
-- GitHub: istifadəçi push istəmir (2026-12-24), kod yalnız bu kompüterdədir
+- [x] GitHub: gizli repo `revanislamov/logi-ticket`, APK Releases bölməsindədir
 
 Region ölçmə ilə seçilib (istifadəçinin internetindən, median): Frankfurt 67 ms, Varşava 76, Tel-Əviv 125, Dammam 164, Doha 174. Functions da `europe-west3`-də olmalıdır.
 Köhnə `az.logigroup.logi_ticket` Android app-ı Firebase-də qalıb, istifadə olunmur.
@@ -71,7 +71,13 @@ Test hesabları: `admin@`, `itlead@`, `bastexnik@`, `it@`, `texnik@`, `satis@log
 - Emulyatorun saxta `apiKey`-i "A" + 38 simvol olmalıdır. Başqa formatda Android funksiyanı serverə göndərmir
 - `test-e2e.sh` hər dəfə emulyatorda bir `e2e<vaxt>@logi.az` hesabı yaradır
 
-Canlıya keçməzdən əvvəl: Functions üçün Blaze (istifadəçi razılığı ilə), Auth-da özünə hesab açmağı bağlamaq, müdir üçün yeni parol, qaydaların yenidən yoxlanması.
+Canlıda eyni 6 hesab var (e-poçt/parol girişi açıqdır). Qalan işlər: Functions üçün Blaze (istifadəçi razılığı ilə), konsolda Authentication → Settings → User actions → "Enable create" söndürmək, müdir üçün yeni parol, qaydaların yenidən yoxlanması.
+
+Telefon üçün APK (canlıya qoşulur):
+```
+flutter build apk --release --target-platform android-arm64,android-arm
+```
+Hələlik bu kompüterin debug açarı ilə imzalanır. Play Store və ya başqa kompüter üçün ayrıca keystore lazımdır.
 
 ## Firestore sınağı
 `flutter run -t tool/firestore_smoke.dart` emulyatora yazıb oxuyur. Qaydalar bağlı olduğu üçün `permission-denied` düzgün nəticədir.

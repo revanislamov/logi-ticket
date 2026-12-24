@@ -102,5 +102,6 @@
   "errorEmailTaken": "Bu e-poçtla hesab artıq var.",
   "errorNotAllowed": "Bunu etməyə icazən yoxdur.",
   "errorInvalidInput": "Məlumatı yoxla: sahələrdən biri düzgün deyil.",
+  "errorNotAvailable": "Bu əməliyyat serverdə hələ açılmayıb.",
   "errorUnknown": "Alınmadı. Yenidən cəhd et."
 }

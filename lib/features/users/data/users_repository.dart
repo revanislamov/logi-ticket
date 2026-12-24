@@ -91,6 +91,8 @@ class FirebaseUsersRepository implements UsersRepository {
         'permission-denied' ||
         'unauthenticated' ||
         'failed-precondition' => AppFailure.notAllowed,
+        // Funksiya serverə yüklənməyib. İşçi tapılmayanda mesaj "user" olur.
+        'not-found' when e.message != 'user' => AppFailure.notAvailable,
         'unavailable' || 'deadline-exceeded' => AppFailure.offline,
         _ => AppFailure.unknown,
       };

@@ -619,6 +619,12 @@ abstract class AppLocalizations {
   /// **'Məlumatı yoxla: sahələrdən biri düzgün deyil.'**
   String get errorInvalidInput;
 
+  /// No description provided for @errorNotAvailable.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu əməliyyat serverdə hələ açılmayıb.'**
+  String get errorNotAvailable;
+
   /// No description provided for @errorUnknown.
   ///
   /// In az, this message translates to:

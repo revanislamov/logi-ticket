@@ -285,5 +285,8 @@ class AppLocalizationsAz extends AppLocalizations {
       'Məlumatı yoxla: sahələrdən biri düzgün deyil.';
 
   @override
+  String get errorNotAvailable => 'Bu əməliyyat serverdə hələ açılmayıb.';
+
+  @override
   String get errorUnknown => 'Alınmadı. Yenidən cəhd et.';
 }

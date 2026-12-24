@@ -9,6 +9,7 @@ enum AppFailure implements Exception {
   emailTaken,
   notAllowed,
   invalidInput,
+  notAvailable,
   unknown;
 
   String message(AppLocalizations l) => switch (this) {
@@ -19,6 +20,7 @@ enum AppFailure implements Exception {
     emailTaken => l.errorEmailTaken,
     notAllowed => l.errorNotAllowed,
     invalidInput => l.errorInvalidInput,
+    notAvailable => l.errorNotAvailable,
     unknown => l.errorUnknown,
   };
 }
