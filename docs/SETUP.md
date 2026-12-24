@@ -9,8 +9,8 @@ Son yenilənmə: 2026-12-24
 - [x] Android lisenziyası, SDK paketləri, `logi_pixel`, `flutter doctor -v` təmiz
 - [x] Android emulyatorda nümunə ekran və Firestore sınağı
 - [x] `firebase login`
-- [ ] **İstifadəçi:** konsolda şərtləri qəbul edib layihəni yaratmaq (təklif: `logi-ticket-az`), Firestore regionunu təsdiqləmək (təklif: `europe-west3`, sonra dəyişmir)
-- [ ] `flutterfire configure` (android, web)
+- [x] Canlı layihə `logi-ticket-az-a272f` (Spark), Android və web app-ları qeydiyyatdadır
+- [ ] **İstifadəçi:** Firestore regionunu təsdiqləmək (təklif: `europe-west3`, sonra dəyişmir). Baza hələ yaradılmayıb
 - [ ] **Razılıq lazımdır:** GitHub private repo və push
 
 ## Alətlərin yeri
@@ -33,6 +33,11 @@ sdkmanager "platform-tools" "emulator" "platforms;android-36" "build-tools;36.0.
 avdmanager create avd -n logi_pixel -d pixel_8 -k "system-images;android-36;google_apis;x86_64"
 flutter doctor -v
 ```
+
+## Canlı Firebase
+- Debug və profile yalnız emulyatora (`demo-logi-ticket`), release canlı layihəyə qoşulur
+- `flutterfire configure` yenidən işlədilsə, `google-services.json` və Gradle dəyişikliklərini geri qaytar: emulyator rejimi ilə toqquşur
+- Firebase CLI-də canlı layihənin adı `live`-dır, standart layihə `demo-logi-ticket` qalır. Deploy yalnız razılıqla
 
 ## Gündəlik iş
 ```

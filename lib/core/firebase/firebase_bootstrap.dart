@@ -5,6 +5,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../firebase_options.dart';
+
 const _hostOverride = String.fromEnvironment('EMULATOR_HOST');
 
 /// Android emulyatorunda kompüter 10.0.2.2 ünvanındadır. Real telefonda
@@ -24,11 +26,13 @@ const _demoOptions = FirebaseOptions(
   storageBucket: 'demo-logi-ticket.appspot.com',
 );
 
+/// Debug və profile yalnız emulyatorla, release isə canlı layihə ilə işləyir.
 Future<void> bootstrapFirebase() async {
   if (kReleaseMode) {
-    throw StateError(
-      'Canlı Firebase hələ bağlanmayıb. Əvvəl flutterfire configure işlədilməlidir.',
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
+    return;
   }
   await Firebase.initializeApp(options: _demoOptions);
   final host = emulatorHost;

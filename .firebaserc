@@ -1,1 +1,6 @@
-{ "projects": { "default": "demo-logi-ticket" } }
+{
+  "projects": {
+    "default": "demo-logi-ticket",
+    "live": "logi-ticket-az-a272f"
+  }
+}
