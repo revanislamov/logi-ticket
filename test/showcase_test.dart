@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logi_ticket/app.dart';
+import 'package:logi_ticket/core/theme/logi_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester, Size size) async {
@@ -61,4 +62,17 @@ void main() {
     final context = tester.element(find.byType(Scaffold));
     expect(Theme.of(context).brightness, Brightness.dark);
   });
+
+  testWidgets(
+    'addım düyməsi hər platformada 68dp-dir',
+    (tester) async {
+      await _pump(tester, const Size(1280, 1400));
+      final button = find.widgetWithText(FilledButton, 'Ofisdən çıxdım');
+      expect(tester.getSize(button).height, LogiSize.step);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.linux,
+    }),
+  );
 }

@@ -36,7 +36,7 @@ class CableTimeline extends StatelessWidget {
 class _Row extends StatelessWidget {
   const _Row(this.entry, {required this.first, required this.last});
 
-  static const double _hourWidth = 54;
+  static const double _hourWidth = 58;
   static const double _node = 36;
   static const double _nodeTop = 18;
   static const double _cardLeft = _hourWidth + _node + 14;

@@ -67,6 +67,8 @@ abstract final class LogiTheme {
     const pill = StadiumBorder();
     return ThemeData(
       brightness: brightness,
+      // Masaüstündə də düymələr tam ölçüdə qalsın.
+      visualDensity: VisualDensity.standard,
       colorScheme: scheme,
       scaffoldBackgroundColor: c.canvas,
       fontFamily: 'Onest',
