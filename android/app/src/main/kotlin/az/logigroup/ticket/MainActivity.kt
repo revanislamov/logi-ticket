@@ -1,4 +1,4 @@
-package az.logigroup.logi_ticket
+package az.logigroup.ticket
 
 import io.flutter.embedding.android.FlutterActivity
 

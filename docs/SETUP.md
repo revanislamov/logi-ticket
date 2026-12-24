@@ -10,8 +10,12 @@ Son yenilənmə: 2026-12-24
 - [x] Android emulyatorda nümunə ekran və Firestore sınağı
 - [x] `firebase login`
 - [x] Canlı layihə `logi-ticket-az-a272f` (Spark), Android və web app-ları qeydiyyatdadır
-- [ ] **İstifadəçi:** Firestore regionunu təsdiqləmək (təklif: `europe-west3`, sonra dəyişmir). Baza hələ yaradılmayıb
-- [ ] **Razılıq lazımdır:** GitHub private repo və push
+- [x] Firestore bazası: `europe-west3` (Frankfurt), pulsuz limit. Qayda yüklənməyib, standart olaraq hər şey bağlıdır
+- [x] Android paket adı: `az.logigroup.ticket`
+- GitHub: istifadəçi push istəmir (2026-12-24), kod yalnız bu kompüterdədir
+
+Region ölçmə ilə seçilib (istifadəçinin internetindən, median): Frankfurt 67 ms, Varşava 76, Tel-Əviv 125, Dammam 164, Doha 174. Functions da `europe-west3`-də olmalıdır.
+Köhnə `az.logigroup.logi_ticket` Android app-ı Firebase-də qalıb, istifadə olunmur.
 
 ## Alətlərin yeri
 | Alət | Yer |
