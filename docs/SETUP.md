@@ -1,6 +1,6 @@
 # Quraşdırma
 
-Son yenilənmə: 2026-12-24
+Son yenilənmə: 2026-12-25
 
 ## Harada qalıb
 - [x] Flutter, Chromium, scrcpy, firebase-tools, flutterfire, pluginlər
@@ -13,8 +13,8 @@ Son yenilənmə: 2026-12-24
 - [x] Firestore bazası: `europe-west3` (Frankfurt), pulsuz limit. Qaydalar yüklənib (2026-12-24)
 - [x] Android paket adı: `az.logigroup.ticket`
 - [x] Hesablar: giriş, rollar, müdir üçün işçi idarəsi (canlıda giriş, siyahı və profil işləyir; hesab açmaq və dəyişmək Functions tələb edir, Blaze yoxdur)
-- [ ] Növbəti: tapşırıqlar və tapşırıq içi çat
-- [x] GitHub: gizli repo `revanislamov/logi-ticket`, APK Releases bölməsindədir
+- [ ] **Növbəti: yeni istiqamət (Area Ticket, hər şirkət üçün).** Suallar və plan: `docs/PLAN.md`, davam promptu: `docs/NEXT_CHAT.md`
+- [x] GitHub: **açıq** repo `revanislamov/logi-ticket`, APK Releases bölməsindədir
 
 Region ölçmə ilə seçilib (istifadəçinin internetindən, median): Frankfurt 67 ms, Varşava 76, Tel-Əviv 125, Dammam 164, Doha 174. Functions da `europe-west3`-də olmalıdır.
 Köhnə `az.logigroup.logi_ticket` Android app-ı Firebase-də qalıb, istifadə olunmur.
@@ -84,4 +84,7 @@ Hələlik bu kompüterin debug açarı ilə imzalanır. Play Store və ya başqa
 Yazını yoxlamaq üçün `firebase/firestore.rules`-a müvəqqəti `match /_smoke/{id} { allow read, write: if true; }` əlavə et, sonra sil.
 
 ## Claude pluginləri
+Yalnız bu layihədə (`.claude/`, git-ə düşmür): `taste-skill`, `hallmark`, `emil`, `huashu-design`, `logo-design`, `impeccable`, `ecc` (yüngül rejim: `ECC_HOOK_PROFILE=minimal`), həmçinin `.claude/skills`-də MengTo (ui, illustration, web-design) və Google Stitch skill-ləri. Stitch API açarı istəyir. Open Design qurulmayıb: ayrıca proqram tələb edir.
+
+Ümumi:
 `firebase@firebase` (firebase/agent-skills), `dart-flutter@dart-flutter` (flutter/agent-plugins, Dart MCP daxil), `frontend-design@claude-plugins-official`, Playwright MCP.

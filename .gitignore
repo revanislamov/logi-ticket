@@ -57,3 +57,9 @@ node_modules/
 .DS_Store
 *.log
 *.swp
+
+# Kənar dizayn şablonu, yalnız istinad
+/docs/design/template-ibank/
+
+# Kənar skill-lər və lokal ayar
+/.claude/

@@ -10,7 +10,7 @@ Logi Group (IT və yanğın sistemləri) üçün daxili tapşırıq tətbiqi. An
 - Task axını: Yeni → Ofisdən çıxdım → Başladım → Bitdi (qeyd məcburi) / Qaldı (səbəb məcburi)
 - Hər taskın içində çat var
 
-**Cari mərhələ:** yalnız mühit, bağlantılar və dizayn sistemi. Tətbiqin funksiyaları hələ yazılmır.
+**Cari mərhələ (2026-12-25):** layihə hər şirkət üçün **Area Ticket**-ə çevrilir. Əvvəl suallar bitir, plan təsdiqlənir, sonra logo, dizayn və kod. Bax: `docs/PLAN.md`. Yuxarıdakı Logi təsviri mövcud kodu göstərir.
 
 ## Dəyişməz qaydalar
 1. İstifadəçi ilə Azərbaycan dilində, qısa danış.
