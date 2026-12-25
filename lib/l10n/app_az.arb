@@ -1,66 +1,43 @@
 {
   "@@locale": "az",
-  "appTitle": "Logi Ticket",
-  "companyName": "Logi Group",
+  "appTitle": "Area Ticket",
   "statusNew": "Yeni",
   "statusOnWay": "Yolda",
   "statusInProgress": "İşdə",
   "statusDone": "Bitdi",
-  "statusBlocked": "Qaldı",
+  "statusBlocked": "Bitmədi",
   "actionLeaveOffice": "Ofisdən çıxdım",
   "actionStart": "Başladım",
   "actionFinish": "Bitdi",
-  "actionBlock": "Qaldı",
-  "actionReset": "Yenidən başla",
+  "actionBlock": "Bitmədi",
+  "actionResume": "Davam et",
+  "actionReturn": "Geri qaytar",
   "navTasks": "Tapşırıqlar",
-  "navCalendar": "Təqvim",
-  "navChat": "Çat",
-  "navProfile": "Profil",
-  "themeToggle": "Açıq və ya tünd tema",
-  "categoryFire": "Yanğın sistemi",
-  "categoryCamera": "Kamera",
-  "categoryCable": "Kabel",
-  "categoryServer": "Server",
-  "categoryNetwork": "Şəbəkə",
-  "categoryCheckup": "Baxış",
-  "showcaseGreeting": "Salam, Əli",
-  "showcaseHeadline": "Bu gün {count} tapşırığın var",
-  "@showcaseHeadline": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "showcaseFlow": "Tapşırığın gedişi",
-  "showcaseStatuses": "Statuslar",
-  "showcaseIcons": "İş növləri",
-  "showcaseNote": "Qeyd",
-  "showcaseNoteHint": "Nə edildi, nə dəyişdirildi?",
-  "sampleFireTitle": "Tüstü detektorlarını dəyiş",
-  "sampleFirePlace": "Gənclik Mall, 3-cü mərtəbə",
-  "sampleCameraTitle": "Giriş kamerasını quraşdır",
-  "sampleCameraPlace": "Nizami küçəsi 24, əsas giriş",
-  "sampleServerTitle": "Server şkafında kabelləri yığ",
-  "sampleServerPlace": "Port Baku, texniki otaq",
-  "sampleCheckupTitle": "Aylıq yanğın sistemi baxışı",
-  "sampleCheckupPlace": "Xətai anbarı, açar gözlənilir",
-  "navUsers": "İşçilər",
+  "navChat": "Mesajlar",
+  "navMenu": "Menyu",
   "back": "Geri",
+  "close": "Bağla",
+  "cancel": "İmtina",
+  "ok": "Oldu",
+  "save": "Yadda saxla",
+  "saved": "Yadda saxlanıldı",
+  "delete": "Sil",
+  "edit": "Dəyiş",
+  "search": "Axtar",
+  "retry": "Yenidən yoxla",
+  "language": "Dil",
   "signOut": "Çıxış",
-  "roleDirector": "Müdir",
-  "roleItLead": "IT Lead",
-  "roleTechLead": "Texniklərin başçısı",
-  "roleIt": "IT",
-  "roleTechnician": "Texnik",
-  "roleSales": "Satış",
   "loginTitle": "Daxil ol",
   "loginAction": "Daxil ol",
-  "loginHelp": "Hesabı müdir açır. Parolu unutmusansa, müdirə de, yenisini versin.",
+  "loginHelp": "Hesabı şirkətinin rəhbəri açır. Parolu unutmusansa, ondan yenisini istə.",
+  "loginUsernameHint": "Məsələn: elvin.logi",
   "noAccessTitle": "Hesabın bağlıdır",
-  "noAccessBody": "Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, müdirə de.",
-  "fieldEmail": "E-poçt",
-  "fieldEmailError": "E-poçtu düzgün yaz, məsələn: ad@logi.az",
+  "noAccessBody": "Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, rəhbərinə de.",
+  "companyPausedTitle": "Şirkət dayandırılıb",
+  "companyPausedBody": "Şirkətinin girişi müvəqqəti bağlıdır. Rəhbərinə müraciət et.",
+  "fieldUsername": "İstifadəçi adı",
+  "fieldUsernameHelper": "Kiçik latın hərfləri və rəqəm, məsələn: elvin",
+  "fieldUsernameError": "2-30 simvol: kiçik latın hərfləri, rəqəm və nöqtə",
   "fieldPassword": "Parol",
   "fieldPasswordEmpty": "Parolu yaz",
   "fieldPasswordError": "Parol ən azı 8 simvol olmalıdır",
@@ -71,8 +48,21 @@
   "passwordShow": "Parolu göstər",
   "passwordHide": "Parolu gizlət",
   "fieldName": "Ad və soyad",
-  "fieldNameError": "Ad 2-80 simvol olmalıdır",
+  "fieldNameError": "2-80 simvol olmalıdır",
+  "fieldRequired": "Bu sahəni doldur",
   "fieldRole": "Rol",
+  "fieldGroup": "Qrup",
+  "fieldNote": "Qeyd",
+  "fieldTaskText": "Tapşırıq",
+  "fieldTaskHint": "Nə edilməlidir?",
+  "fieldAssignees": "Kim görəcək",
+  "fieldDue": "Son vaxt",
+  "fieldJobType": "İş növü",
+  "fieldCustomer": "Müştəri",
+  "fieldCustomerName": "Müştərinin adı",
+  "fieldPhone": "Telefon",
+  "fieldAddress": "Ünvan",
+  "fieldCreatedBy": "Yaradan",
   "homeGreeting": "Salam, {name}",
   "@homeGreeting": {
     "placeholders": {
@@ -81,27 +71,277 @@
       }
     }
   },
+  "homeCount": "{count, plural, =0{Açıq tapşırıq yoxdur} other{{count} açıq tapşırıq}}",
+  "@homeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterOpen": "Açıq ({count})",
+  "@filterOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterBlocked": "Bitmədi ({count})",
+  "@filterBlocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterDone": "Bitmiş",
   "tasksEmptyTitle": "Tapşırıq yoxdur",
-  "tasksEmptyBody": "Sənə tapşırıq veriləndə burada görünəcək.",
+  "tasksEmptyBody": "Yeni tapşırıq olanda burada görünəcək.",
+  "tasksEmptyFilter": "Bu siyahı boşdur.",
+  "taskNew": "Yeni tapşırıq",
+  "taskEdit": "Tapşırığı dəyiş",
+  "taskSend": "Tapşırığı göndər",
+  "taskCreated": "Tapşırıq göndərildi",
+  "taskUrgent": "Təcili",
+  "taskUnassigned": "Hələ heç kimə verilməyib",
+  "taskWholeGroup": "{name}, bütün qrup",
+  "@taskWholeGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDue": "Son vaxt: {time}",
+  "@taskDue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskLate": "Gecikir: {time}",
+  "@taskLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskHistory": "Gedişat",
+  "taskMissingTitle": "Tapşırıq açılmır",
+  "taskMissingBody": "Tapşırıq başqasına verilib və ya internet yoxdur.",
+  "assignChosen": "{count, plural, other{{count} işçi seçilib}}",
+  "@assignChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignNobody": "İşçi seçməsən, tapşırığı rəhbər görəcək və özü təyin edəcək.",
+  "assignGroup": "İşçi seçməsən, tapşırığı bütün qrup görəcək.",
+  "dueChoose": "Tarix və saat seç",
+  "dueClear": "Vaxtı sil",
+  "customerFromBase": "Bazadan seç",
+  "openMap": "Xəritədə aç",
+  "callCustomer": "Zəng et",
+  "eventCreated": "Tapşırıq yaradıldı",
+  "eventUpdated": "Tapşırıq dəyişdirildi",
+  "eventReturned": "Geri qaytarıldı",
+  "finishTitle": "Tapşırığı bitir",
+  "finishNote": "Qeyd: nə edildi?",
+  "finishSend": "Bitir və göndər",
+  "blockTitle": "Niyə bitmədi?",
+  "blockReason": "Səbəb",
+  "blockSend": "Rəhbərə bildir",
+  "noteRequired": "Səbəbi yaz",
+  "returnTitle": "Nə düzəldilməlidir?",
+  "returnReason": "Səbəb",
+  "photo": "Şəkil",
+  "photoCamera": "Kamera",
+  "photoGallery": "Şəkil seç",
+  "photoOpen": "Şəkli böyüt",
+  "photoRemove": "Şəkli çıxar",
+  "customersTitle": "Müştərilər",
+  "customersEmpty": "Hələ müştəri yoxdur.",
+  "customerNew": "Yeni müştəri",
+  "customerMissing": "Müştəri tapılmadı",
+  "customerTasks": "Keçmiş işlər",
+  "chatGeneral": "Ümumi söhbət",
+  "chatGeneralHint": "Şirkətin bütün işçiləri",
+  "chatHint": "Mesaj yaz",
+  "chatSend": "Göndər",
+  "chatEmptyTitle": "Hələ mesaj yoxdur",
+  "chatEmptyBody": "İlk mesajı sən yaz.",
+  "inboxTitle": "Bildirişlər",
+  "inboxEmpty": "Bildiriş yoxdur",
+  "inboxEmptyBody": "Tapşırıq və mesaj xəbərləri burada görünəcək.",
+  "noticeUnread": "Oxunmayıb",
+  "noticeAssigned": "Yeni tapşırıq",
+  "noticeUpdated": "Tapşırıq dəyişdi",
+  "noticeReturned": "Tapşırıq geri qaytarıldı",
+  "noticeOnWay": "İşçi yola çıxdı",
+  "noticeStarted": "İş başladı",
+  "noticeDone": "Tapşırıq bitdi",
+  "noticeBlocked": "Tapşırıq bitmədi",
+  "noticeMessage": "Yeni mesaj",
+  "reportTitle": "Aylıq hesabat",
+  "monthPrevious": "Əvvəlki ay",
+  "monthNext": "Növbəti ay",
+  "reportWorker": "İşçi",
+  "reportDone": "Bitib",
+  "reportCreated": "Yaradılıb",
+  "reportOpen": "Açıq",
+  "reportBlocked": "Bitmədi",
+  "reportAverage": "Orta vaxt (dəqiqə)",
+  "reportOpenNow": "İndi açıq",
+  "reportBlockedNow": "İndi bitməyən",
+  "reportLate": "Gec bitib",
+  "reportAverageValue": "orta {time}",
+  "@reportAverageValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOpenValue": "{count} açıq",
+  "@reportOpenValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportBlockedValue": "{count} bitmədi",
+  "@reportBlockedValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportCopy": "Excel üçün kopyala",
+  "reportCopied": "Kopyalandı. Excel-də yapışdır.",
+  "minutes": "{count} dəq",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} s {minutes} dəq",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "usersTitle": "İşçilər",
   "userAdd": "İşçi əlavə et",
   "userNewTitle": "Yeni işçi",
   "userCreateAction": "Hesabı aç",
-  "userSaveAction": "Yadda saxla",
-  "userCreated": "Hesab açıldı",
-  "userSaved": "Yadda saxlanıldı",
+  "userCreated": "Hesab açıldı: {login}",
+  "@userCreated": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "userLogin": "Giriş adı: {login}",
+  "@userLogin": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
   "userBlocked": "Bağlı",
   "userActive": "Hesab açıqdır",
   "userActiveHelp": "Söndürsən, işçi dərhal tətbiqdən çıxarılır.",
+  "userCanCreate": "Tapşırıq yarada bilər",
+  "userCanCreateHelp": "Bu işçi üçün rolun icazəsindən fərqli ola bilər.",
   "userNotFoundTitle": "İşçi tapılmadı",
   "userNotFoundBody": "Bu hesab siyahıda yoxdur.",
-  "errorInvalidCredentials": "E-poçt və ya parol səhvdir.",
-  "errorAccountBlocked": "Hesabın bağlıdır. Müdirə de.",
+  "companySettings": "Şirkət ayarları",
+  "fieldCompanyName": "Şirkətin adı",
+  "fieldCompanyCode": "Şirkətin kodu",
+  "fieldCodeHelper": "2-16 kiçik latın hərfi və rəqəm. Giriş adının sonunda olur, sonra dəyişmir.",
+  "fieldCodeError": "2-16 kiçik latın hərfi və ya rəqəm",
+  "companyCodeInfo": "Kod: {code}. Giriş adları belə bitir: .{code}",
+  "@companyCodeInfo": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "logoChoose": "Loqo seç",
+  "logoRemove": "Loqonu sil",
+  "jobTypesTitle": "İş növləri",
+  "jobTypesHelp": "Məsələn: kamera quraşdırma, lift təmiri.",
+  "jobTypeAdd": "İş növü əlavə et",
+  "groupsTitle": "Qruplar",
+  "groupsHelp": "Qrup başçısı yalnız öz qrupuna tapşırıq verir.",
+  "groupAdd": "Qrup əlavə et",
+  "rolesTitle": "Rollar",
+  "rolesHelp": "Adı özün yaz, səlahiyyəti siyahıdan seç.",
+  "roleAdd": "Rol əlavə et",
+  "roleDelete": "Rolu sil",
+  "roleLevel": "Səlahiyyət",
+  "roleCreates": "tapşırıq yaradır",
+  "fieldRoleName": "Rolun adı",
+  "fieldRoleHint": "Məsələn: Baş mühəndis",
+  "fieldItemName": "Ad",
+  "levelManager": "Rəhbər",
+  "levelManagerHelp": "Hər şeyi görür, işçiləri və ayarları idarə edir.",
+  "levelLead": "Qrup başçısı",
+  "levelLeadHelp": "Öz qrupunun tapşırıqlarını və hesabatını görür.",
+  "levelWorker": "İşçi",
+  "levelWorkerHelp": "Ona və qrupuna verilən tapşırıqları görür.",
+  "levelSales": "Satış, operator",
+  "levelSalesHelp": "Yaratdığı tapşırıqları izləyir.",
+  "adminTitle": "Admin paneli",
+  "adminCompanies": "Şirkətlər",
+  "adminNewCompany": "Yeni şirkət",
+  "adminNoCompanies": "Hələ şirkət yoxdur",
+  "adminNoCompaniesBody": "İlk şirkəti yuxarıdakı düymə ilə aç.",
+  "adminFirstManager": "Şirkətin rəhbəri",
+  "adminCreate": "Şirkəti yarat",
+  "companyPaused": "Dayandırılıb",
+  "companyPause": "Şirkəti dayandır",
+  "companyResume": "Şirkəti yenidən aç",
+  "companyPauseAsk": "{name} dayandırılsın?",
+  "@companyPauseAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "companyPauseHelp": "Bütün işçiləri dərhal girişi itirəcək. Məlumat silinmir, istənilən vaxt yenidən aça bilərsən.",
+  "errorInvalidCredentials": "İstifadəçi adı və ya parol səhvdir.",
+  "errorAccountBlocked": "Hesabın bağlıdır. Rəhbərinə de.",
   "errorTooManyAttempts": "Çox cəhd etdin. Bir neçə dəqiqə gözlə, sonra yenidən yoxla.",
   "errorOffline": "İnternet yoxdur. Bağlantını yoxla və yenidən cəhd et.",
-  "errorEmailTaken": "Bu e-poçtla hesab artıq var.",
+  "errorUsernameTaken": "Bu istifadəçi adı tutulub, başqasını yaz.",
+  "errorCodeTaken": "Bu kod başqa şirkətdədir.",
+  "errorLastManager": "Şirkətdə ən azı bir aktiv rəhbər qalmalıdır.",
+  "errorInUse": "Bu rol və ya qrup işçilərdə istifadə olunur. Əvvəl işçiləri dəyiş.",
+  "errorChanged": "Tapşırıq artıq dəyişib. Son vəziyyətə bax.",
+  "errorBadPhoto": "Şəkil alınmadı. JPEG və ya PNG seç, icazəni yoxla.",
+  "errorBadLogo": "Loqo JPEG və ya PNG olmalı, 150 KB-dan kiçik olmalıdır.",
   "errorNotAllowed": "Bunu etməyə icazən yoxdur.",
   "errorInvalidInput": "Məlumatı yoxla: sahələrdən biri düzgün deyil.",
-  "errorNotAvailable": "Bu əməliyyat serverdə hələ açılmayıb.",
+  "errorNotAvailable": "Server hələ qoşulmayıb.",
+  "errorCannotOpen": "Bu cihazda açılmadı.",
   "errorUnknown": "Alınmadı. Yenidən cəhd et."
 }

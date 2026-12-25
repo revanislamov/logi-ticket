@@ -1,30 +1,36 @@
 rules_version = '2';
 
 // ===============================================================
-// Data modeli
+// Area Ticket: bir bazada çox şirkət, heç biri o birini görmür.
 // ===============================================================
-// Collection: users
-// Document ID: Firebase Auth uid
-// Fields (hamısı məcburi, yalnız Cloud Functions yazır):
-//   - name: string (2-80)
-//   - email: string, dəyişmir
-//   - role: 'director' | 'itLead' | 'techLead' | 'it' | 'technician' | 'sales'
-//   - active: bool, false olanda bütün giriş dərhal kəsilir
-//   - createdAt, updatedAt: timestamp
-//   - createdBy: string (uid) | null
+// Yazını yalnız server edir (server/, Admin SDK). Client yalnız oxuyur.
+// İstisna: işçi öz bildirişini oxunmuş edə bilir.
 //
-// Rol və aktivlik hər sorğuda users sənədindən oxunur, tokendən yox.
-// Buna görə rolun dəyişməsi və hesabın bağlanması dərhal işləyir.
+// admins/{uid}                 platforma admini (sənədin olması kifayətdir)
+// users/{uid}                  companyId, name, username, roleId, level, groupId,
+//                              createOverride, canCreate, active
+//   inbox/{id}                 bildirişlər: kind, taskId, chatId, text, unread, at
+//   devices/{id}               telefon tokenləri, heç kim oxumur
+// companies/{cid}              name, code, active, roles, groups, jobTypes
+//   assets/logo                data (bytes)
+//   customers/{id}             name, phone, address, note
+//   tasks/{id}                 text, status, open, viewers[], ...
+//     events/{id}, photos/{id} gediş və şəkillər
+//   chats/{id}                 general | dm_<uid>_<uid> | tapşırığın ID-si
+//     messages/{id}            text, photo, by, at
+//   private/{id}               sayğac, heç kim oxumur
+//
+// Rol və aktivlik hər sorğuda sənəddən oxunur, dəyişiklik dərhal işləyir.
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAuthenticated() {
+    function signedIn() {
       return request.auth != null;
     }
 
-    function isOwner(uid) {
-      return isAuthenticated() && request.auth.uid == uid;
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     // Sənəd yoxdursa, get() xəta verir və icazə rədd olunur.
@@ -32,15 +38,83 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    function isDirector() {
-      return isAuthenticated() && me().active == true && me().role == 'director';
+    function companyActive(cid) {
+      return get(/databases/$(database)/documents/companies/$(cid)).data.active == true;
+    }
+
+    function isMember(cid) {
+      return signedIn() && me().active == true && me().companyId == cid && companyActive(cid);
+    }
+
+    function isManager(cid) {
+      return isMember(cid) && me().level == 'manager';
+    }
+
+    function canSeeTask(cid, data) {
+      return isMember(cid) && (me().level == 'manager' || request.auth.uid in data.viewers);
+    }
+
+    function task(cid, id) {
+      return get(/databases/$(database)/documents/companies/$(cid)/tasks/$(id)).data;
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
     }
 
     match /users/{uid} {
-      // İşçi yalnız öz sənədini görür (bağlı hesab da, səbəbi göstərmək üçün).
-      allow read: if isOwner(uid) || isDirector();
-      // Hesab və rol yalnız createUser, updateUser funksiyaları ilə dəyişir.
-      allow write: if false;
+      // Öz sənədi bağlı hesabda da oxunur ki, səbəb göstərilsin.
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow read: if isMember(resource.data.companyId) || isAdmin();
+
+      match /inbox/{id} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unread'])
+          && request.resource.data.unread == 0;
+      }
+    }
+
+    match /companies/{cid} {
+      // Dayandırılmış şirkətin işçisi səbəbi görmək üçün şirkət sənədini oxuyur.
+      allow get: if signedIn() && me().companyId == cid;
+      allow read: if isAdmin();
+
+      match /assets/{id} {
+        allow get: if isMember(cid) || isAdmin();
+      }
+
+      match /customers/{id} {
+        allow read: if isMember(cid) && me().canCreate == true;
+      }
+
+      match /tasks/{id} {
+        allow read: if canSeeTask(cid, resource.data);
+
+        match /{kind}/{item} {
+          allow read: if kind in ['events', 'photos'] && canSeeTask(cid, task(cid, id));
+        }
+      }
+
+      match /chats/{chatId} {
+        function canReadChat() {
+          return isMember(cid) && (
+            resource.data.kind == 'general' || request.auth.uid in resource.data.members
+          );
+        }
+        allow read: if canReadChat();
+
+        match /messages/{id} {
+          function chat() {
+            return get(/databases/$(database)/documents/companies/$(cid)/chats/$(chatId)).data;
+          }
+          allow read: if isMember(cid) && (
+            chat().kind == 'general'
+            || request.auth.uid in chat().members
+            || (chat().kind == 'task' && canSeeTask(cid, task(cid, chatId)))
+          );
+        }
+      }
     }
 
     // Qalan hər şey bağlıdır.

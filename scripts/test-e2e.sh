@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uçdan-uca test. Əvvəl: scripts/emulators.sh, scripts/seed.sh və logi_pixel açıq olmalıdır.
+# Uçdan-uca test. Əvvəl: scripts/emulators.sh, scripts/api.sh, scripts/seed.sh və logi_pixel açıq olmalıdır.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ -f .env.local ]] || { echo ".env.local yoxdur" >&2; exit 1; }

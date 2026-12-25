@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:area_ticket/core/api/api_client.dart';
+import 'package:area_ticket/core/errors/app_failure.dart';
+import 'package:area_ticket/core/router/app_router.dart';
+import 'package:area_ticket/features/auth/data/auth_repository.dart';
+import 'package:area_ticket/features/auth/domain/app_user.dart';
+import 'package:area_ticket/features/auth/domain/session.dart';
+import 'package:area_ticket/features/company/domain/company.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logi_ticket/core/errors/app_failure.dart';
-import 'package:logi_ticket/core/router/app_router.dart';
-import 'package:logi_ticket/features/auth/domain/app_user.dart';
-import 'package:logi_ticket/features/auth/domain/session.dart';
-import 'package:logi_ticket/features/auth/domain/user_role.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fakes.dart';
@@ -13,112 +15,129 @@ import 'support/fakes.dart';
 final _loginButton = find.widgetWithText(FilledButton, 'Daxil ol');
 
 Future<void> _login(WidgetTester tester) async {
-  await tester.enterText(field('E-poçt'), 'admin@logi.az');
+  await tester.enterText(field('İstifadəçi adı'), 'elvin.logi');
   await tester.enterText(field('Parol'), 'duzgun-parol');
   await tester.tap(_loginButton);
 }
 
 void main() {
   group('səhifə icazələri', () {
-    final director = SignedIn(person(UserRole.director));
-    final technician = SignedIn(person(UserRole.technician));
-
-    test('girişsiz hər yerdən giriş səhifəsinə', () {
-      for (final path in [
-        '/',
-        '/users',
-        '/users/new',
-        '/profile',
-        '/no-access',
-      ]) {
+    test('girişsiz və bağlı hesabla heç bir səhifə açılmır', () {
+      for (final path in ['/', '/tasks/a', '/users', '/customers', '/report']) {
         expect(guard(const SignedOut(), path), '/login');
         expect(guard(null, path), '/splash');
-        expect(
-          guard(const NoAccess(), path),
-          path == '/no-access' ? null : '/no-access',
-        );
+        expect(guard(const NoAccess(), path), '/no-access');
       }
     });
 
-    test('işçilər bölməsi yalnız müdirə açıqdır', () {
-      for (final role in UserRole.values) {
-        for (final path in ['/users', '/users/new', '/users/abc']) {
+    test('hər səviyyə yalnız öz bölməsini açır', () {
+      final open = {
+        AccessLevel.manager: {'/users', '/company', '/customers', '/report'},
+        AccessLevel.lead: {'/customers', '/report'},
+        AccessLevel.worker: <String>{},
+        AccessLevel.sales: {'/customers'},
+      };
+      for (final MapEntry(key: level, value: allowed) in open.entries) {
+        for (final path in ['/users', '/company', '/customers', '/report']) {
           expect(
-            guard(SignedIn(person(role)), path),
-            role == UserRole.director ? null : '/',
-            reason: '${role.name} $path',
+            guard(signedIn(level), path),
+            allowed.contains(path) ? null : '/',
+            reason: '${level.name} $path',
           );
         }
       }
     });
 
-    test('girişdən sonra giriş səhifəsində qalmır', () {
-      expect(guard(director, '/login'), '/');
-      expect(guard(technician, '/splash'), '/');
-      expect(guard(technician, '/profile'), null);
+    test('ayrıca icazə verilmiş işçi tapşırıq yarada bilir', () {
+      expect(guard(signedIn(AccessLevel.worker), '/tasks/new'), '/');
+      expect(
+        guard(signedIn(AccessLevel.worker, canCreate: true), '/tasks/new'),
+        null,
+      );
     });
   });
 
-  test('natamam və ya tanınmayan rollu profil qəbul edilmir', () {
-    final good = {'name': 'A', 'email': 'a@b.az', 'role': 'it', 'active': true};
-    expect(AppUser.fromMap('x', good)?.role, UserRole.it);
+  test('natamam və ya tanınmayan profil qəbul edilmir', () {
+    final good = {
+      'companyId': 'c',
+      'name': 'A',
+      'username': 'a.c',
+      'roleId': 'r',
+      'level': 'worker',
+      'active': true,
+    };
+    expect(AppUser.fromMap('x', good)?.level, AccessLevel.worker);
     expect(AppUser.fromMap('x', null), isNull);
-    expect(AppUser.fromMap('x', {...good, 'role': 'root'}), isNull);
+    expect(AppUser.fromMap('x', {...good, 'level': 'root'}), isNull);
     expect(AppUser.fromMap('x', {...good}..remove('active')), isNull);
   });
 
+  test('giriş adı və server xətaları', () {
+    expect(loginEmail(' Elvin.LOGI '), 'elvin.logi@areaticket.invalid');
+    expect(failureOf(409, 'taken', 'username'), AppFailure.usernameTaken);
+    expect(failureOf(409, 'taken', 'code'), AppFailure.codeTaken);
+    expect(failureOf(409, 'step', null), AppFailure.changedMeanwhile);
+    expect(failureOf(503, 'not-configured', null), AppFailure.notAvailable);
+    expect(failureOf(400, 'invalid', 'photos'), AppFailure.badPhoto);
+    expect(failureOf(500, 'internal', null), AppFailure.unknown);
+  });
+
   testWidgets('boş forma göndərilmir', (tester) async {
-    final auth = FakeAuth();
-    await pumpApp(tester, auth: auth);
+    final f = Fakes(FakeAuth());
+    await pumpApp(tester, f);
     await tester.tap(_loginButton);
     await tester.pumpAndSettle();
     expect(find.text('Parolu yaz'), findsOneWidget);
-    expect(auth.attempts, 0);
+    expect(f.auth.attempts, 0);
   });
 
   testWidgets('səhv parolda səbəb görünür və yenidən cəhd olur', (
     tester,
   ) async {
-    final auth = FakeAuth()..failure = AppFailure.invalidCredentials;
-    await pumpApp(tester, auth: auth);
+    final f = Fakes(FakeAuth()..failure = AppFailure.invalidCredentials);
+    await pumpApp(tester, f);
     await _login(tester);
     await tester.pumpAndSettle();
-    expect(find.text('E-poçt və ya parol səhvdir.'), findsOneWidget);
-
-    auth.failure = null;
+    expect(find.text('İstifadəçi adı və ya parol səhvdir.'), findsOneWidget);
+    f.auth.failure = null;
     await tester.tap(_loginButton);
     await tester.pumpAndSettle();
-    expect(find.text('Tapşırıq yoxdur'), findsOneWidget);
+    expect(find.text('1 açıq tapşırıq'), findsOneWidget);
   });
 
   testWidgets('giriş gedərkən düymə ikinci dəfə işləmir', (tester) async {
-    final auth = FakeAuth()..gate = Completer<void>();
-    await pumpApp(tester, auth: auth);
+    final f = Fakes(FakeAuth()..gate = Completer<void>());
+    await pumpApp(tester, f);
     await _login(tester);
     await tester.pump();
     await tester.tap(find.byType(FilledButton), warnIfMissed: false);
     await tester.pump();
-    expect(auth.attempts, 1);
-    auth.gate!.complete();
+    expect(f.auth.attempts, 1);
+    f.auth.gate!.complete();
     await tester.pumpAndSettle();
   });
 
-  testWidgets('hesab bağlananda işçi dərhal çıxarılır', (tester) async {
-    final auth = FakeAuth(SignedIn(person(UserRole.technician)));
-    await pumpApp(tester, auth: auth);
-    expect(find.text('Tapşırıq yoxdur'), findsOneWidget);
-    auth.emit(const NoAccess());
+  testWidgets('hesab bağlananda və şirkət dayandırılanda dərhal çıxarılır', (
+    tester,
+  ) async {
+    final f = Fakes(FakeAuth(signedIn(AccessLevel.worker)));
+    await pumpApp(tester, f);
+    f.auth.emit(const NoAccess());
     await tester.pumpAndSettle();
     expect(find.text('Hesabın bağlıdır'), findsOneWidget);
+    f.auth.emit(const NoAccess(companyPaused: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Şirkət dayandırılıb'), findsOneWidget);
     await tester.tap(find.text('Çıxış'));
     await tester.pumpAndSettle();
     expect(_loginButton, findsOneWidget);
   });
 
-  testWidgets('dar ekran və böyük şriftdə giriş daşmır', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpApp(tester, auth: FakeAuth(), size: const Size(360, 640));
-    expect(tester.takeException(), isNull);
+  testWidgets('dil dəyişir', (tester) async {
+    await pumpApp(tester, Fakes(FakeAuth()));
+    await tapVisible(tester, find.text('Русский'));
+    expect(find.widgetWithText(FilledButton, 'Войти'), findsOneWidget);
+    await tapVisible(tester, find.text('English'));
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
   });
 }

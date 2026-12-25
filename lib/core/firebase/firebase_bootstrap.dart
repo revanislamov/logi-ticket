@@ -1,15 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
-
-/// Funksiyalar Firestore ilə eyni regiondadır.
-FirebaseFunctions get firebaseFunctions =>
-    FirebaseFunctions.instanceFor(region: 'europe-west3');
 
 const _hostOverride = String.fromEnvironment('EMULATOR_HOST');
 
@@ -38,6 +32,7 @@ Future<void> bootstrapFirebase() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    _keepOffline();
     return;
   }
   await Firebase.initializeApp(options: _demoOptions);
@@ -47,19 +42,16 @@ Future<void> bootstrapFirebase() async {
     9099,
     automaticHostMapping: false,
   );
+  _keepOffline();
   FirebaseFirestore.instance.useFirestoreEmulator(
     host,
     8080,
     automaticHostMapping: false,
   );
-  firebaseFunctions.useFunctionsEmulator(
-    host,
-    5001,
-    automaticHostMapping: false,
-  );
-  await FirebaseStorage.instance.useStorageEmulator(
-    host,
-    9199,
-    automaticHostMapping: false,
-  );
 }
+
+/// Son tapşırıqlar cihazda qalır və internetsiz görünür (web-də də).
+void _keepOffline() => FirebaseFirestore.instance.settings = const Settings(
+  persistenceEnabled: true,
+  cacheSizeBytes: 100 * 1024 * 1024,
+);

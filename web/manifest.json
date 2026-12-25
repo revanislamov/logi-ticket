@@ -1,12 +1,11 @@
 {
-    "name": "Logi Ticket",
-    "short_name": "Logi Ticket",
+    "name": "Area Ticket",
+    "short_name": "Area Ticket",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#E6E9ED",
-    "theme_color": "#E6E9ED",
-    "description": "Logi Group daxili tapşırıq tətbiqi",
-    "orientation": "portrait-primary",
+    "background_color": "#0B0B0C",
+    "theme_color": "#0B0B0C",
+    "description": "Texniki xidmət şirkətləri üçün tapşırıq tətbiqi",
     "prefer_related_applications": false,
     "icons": [
         {

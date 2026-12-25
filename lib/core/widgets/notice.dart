@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/logi_theme.dart';
+import '../theme/app_theme.dart';
 
 /// Forma daxilində xəta mesajı. Ekran oxuyucusu dərhal səsləndirir.
 class ErrorNotice extends StatelessWidget {
@@ -13,9 +13,9 @@ class ErrorNotice extends StatelessWidget {
     liveRegion: true,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: context.logi.surface,
-        border: Border.all(color: context.logi.ink, width: 2),
-        borderRadius: BorderRadius.circular(LogiSize.fieldRadius),
+        color: context.colors.surface,
+        border: Border.all(color: context.colors.ink, width: 2),
+        borderRadius: BorderRadius.circular(AppSize.fieldRadius),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

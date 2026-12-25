@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_az.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_ru.dart';
 
 // ignore_for_file: type=lint
 
@@ -89,19 +91,17 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('az')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('az'),
+    Locale('en'),
+    Locale('ru'),
+  ];
 
   /// No description provided for @appTitle.
   ///
   /// In az, this message translates to:
-  /// **'Logi Ticket'**
+  /// **'Area Ticket'**
   String get appTitle;
-
-  /// No description provided for @companyName.
-  ///
-  /// In az, this message translates to:
-  /// **'Logi Group'**
-  String get companyName;
 
   /// No description provided for @statusNew.
   ///
@@ -130,7 +130,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusBlocked.
   ///
   /// In az, this message translates to:
-  /// **'Qaldı'**
+  /// **'Bitmədi'**
   String get statusBlocked;
 
   /// No description provided for @actionLeaveOffice.
@@ -154,14 +154,20 @@ abstract class AppLocalizations {
   /// No description provided for @actionBlock.
   ///
   /// In az, this message translates to:
-  /// **'Qaldı'**
+  /// **'Bitmədi'**
   String get actionBlock;
 
-  /// No description provided for @actionReset.
+  /// No description provided for @actionResume.
   ///
   /// In az, this message translates to:
-  /// **'Yenidən başla'**
-  String get actionReset;
+  /// **'Davam et'**
+  String get actionResume;
+
+  /// No description provided for @actionReturn.
+  ///
+  /// In az, this message translates to:
+  /// **'Geri qaytar'**
+  String get actionReturn;
 
   /// No description provided for @navTasks.
   ///
@@ -169,161 +175,17 @@ abstract class AppLocalizations {
   /// **'Tapşırıqlar'**
   String get navTasks;
 
-  /// No description provided for @navCalendar.
-  ///
-  /// In az, this message translates to:
-  /// **'Təqvim'**
-  String get navCalendar;
-
   /// No description provided for @navChat.
   ///
   /// In az, this message translates to:
-  /// **'Çat'**
+  /// **'Mesajlar'**
   String get navChat;
 
-  /// No description provided for @navProfile.
+  /// No description provided for @navMenu.
   ///
   /// In az, this message translates to:
-  /// **'Profil'**
-  String get navProfile;
-
-  /// No description provided for @themeToggle.
-  ///
-  /// In az, this message translates to:
-  /// **'Açıq və ya tünd tema'**
-  String get themeToggle;
-
-  /// No description provided for @categoryFire.
-  ///
-  /// In az, this message translates to:
-  /// **'Yanğın sistemi'**
-  String get categoryFire;
-
-  /// No description provided for @categoryCamera.
-  ///
-  /// In az, this message translates to:
-  /// **'Kamera'**
-  String get categoryCamera;
-
-  /// No description provided for @categoryCable.
-  ///
-  /// In az, this message translates to:
-  /// **'Kabel'**
-  String get categoryCable;
-
-  /// No description provided for @categoryServer.
-  ///
-  /// In az, this message translates to:
-  /// **'Server'**
-  String get categoryServer;
-
-  /// No description provided for @categoryNetwork.
-  ///
-  /// In az, this message translates to:
-  /// **'Şəbəkə'**
-  String get categoryNetwork;
-
-  /// No description provided for @categoryCheckup.
-  ///
-  /// In az, this message translates to:
-  /// **'Baxış'**
-  String get categoryCheckup;
-
-  /// No description provided for @showcaseGreeting.
-  ///
-  /// In az, this message translates to:
-  /// **'Salam, Əli'**
-  String get showcaseGreeting;
-
-  /// No description provided for @showcaseHeadline.
-  ///
-  /// In az, this message translates to:
-  /// **'Bu gün {count} tapşırığın var'**
-  String showcaseHeadline(int count);
-
-  /// No description provided for @showcaseFlow.
-  ///
-  /// In az, this message translates to:
-  /// **'Tapşırığın gedişi'**
-  String get showcaseFlow;
-
-  /// No description provided for @showcaseStatuses.
-  ///
-  /// In az, this message translates to:
-  /// **'Statuslar'**
-  String get showcaseStatuses;
-
-  /// No description provided for @showcaseIcons.
-  ///
-  /// In az, this message translates to:
-  /// **'İş növləri'**
-  String get showcaseIcons;
-
-  /// No description provided for @showcaseNote.
-  ///
-  /// In az, this message translates to:
-  /// **'Qeyd'**
-  String get showcaseNote;
-
-  /// No description provided for @showcaseNoteHint.
-  ///
-  /// In az, this message translates to:
-  /// **'Nə edildi, nə dəyişdirildi?'**
-  String get showcaseNoteHint;
-
-  /// No description provided for @sampleFireTitle.
-  ///
-  /// In az, this message translates to:
-  /// **'Tüstü detektorlarını dəyiş'**
-  String get sampleFireTitle;
-
-  /// No description provided for @sampleFirePlace.
-  ///
-  /// In az, this message translates to:
-  /// **'Gənclik Mall, 3-cü mərtəbə'**
-  String get sampleFirePlace;
-
-  /// No description provided for @sampleCameraTitle.
-  ///
-  /// In az, this message translates to:
-  /// **'Giriş kamerasını quraşdır'**
-  String get sampleCameraTitle;
-
-  /// No description provided for @sampleCameraPlace.
-  ///
-  /// In az, this message translates to:
-  /// **'Nizami küçəsi 24, əsas giriş'**
-  String get sampleCameraPlace;
-
-  /// No description provided for @sampleServerTitle.
-  ///
-  /// In az, this message translates to:
-  /// **'Server şkafında kabelləri yığ'**
-  String get sampleServerTitle;
-
-  /// No description provided for @sampleServerPlace.
-  ///
-  /// In az, this message translates to:
-  /// **'Port Baku, texniki otaq'**
-  String get sampleServerPlace;
-
-  /// No description provided for @sampleCheckupTitle.
-  ///
-  /// In az, this message translates to:
-  /// **'Aylıq yanğın sistemi baxışı'**
-  String get sampleCheckupTitle;
-
-  /// No description provided for @sampleCheckupPlace.
-  ///
-  /// In az, this message translates to:
-  /// **'Xətai anbarı, açar gözlənilir'**
-  String get sampleCheckupPlace;
-
-  /// No description provided for @navUsers.
-  ///
-  /// In az, this message translates to:
-  /// **'İşçilər'**
-  String get navUsers;
+  /// **'Menyu'**
+  String get navMenu;
 
   /// No description provided for @back.
   ///
@@ -331,47 +193,71 @@ abstract class AppLocalizations {
   /// **'Geri'**
   String get back;
 
+  /// No description provided for @close.
+  ///
+  /// In az, this message translates to:
+  /// **'Bağla'**
+  String get close;
+
+  /// No description provided for @cancel.
+  ///
+  /// In az, this message translates to:
+  /// **'İmtina'**
+  String get cancel;
+
+  /// No description provided for @ok.
+  ///
+  /// In az, this message translates to:
+  /// **'Oldu'**
+  String get ok;
+
+  /// No description provided for @save.
+  ///
+  /// In az, this message translates to:
+  /// **'Yadda saxla'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In az, this message translates to:
+  /// **'Yadda saxlanıldı'**
+  String get saved;
+
+  /// No description provided for @delete.
+  ///
+  /// In az, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In az, this message translates to:
+  /// **'Dəyiş'**
+  String get edit;
+
+  /// No description provided for @search.
+  ///
+  /// In az, this message translates to:
+  /// **'Axtar'**
+  String get search;
+
+  /// No description provided for @retry.
+  ///
+  /// In az, this message translates to:
+  /// **'Yenidən yoxla'**
+  String get retry;
+
+  /// No description provided for @language.
+  ///
+  /// In az, this message translates to:
+  /// **'Dil'**
+  String get language;
+
   /// No description provided for @signOut.
   ///
   /// In az, this message translates to:
   /// **'Çıxış'**
   String get signOut;
-
-  /// No description provided for @roleDirector.
-  ///
-  /// In az, this message translates to:
-  /// **'Müdir'**
-  String get roleDirector;
-
-  /// No description provided for @roleItLead.
-  ///
-  /// In az, this message translates to:
-  /// **'IT Lead'**
-  String get roleItLead;
-
-  /// No description provided for @roleTechLead.
-  ///
-  /// In az, this message translates to:
-  /// **'Texniklərin başçısı'**
-  String get roleTechLead;
-
-  /// No description provided for @roleIt.
-  ///
-  /// In az, this message translates to:
-  /// **'IT'**
-  String get roleIt;
-
-  /// No description provided for @roleTechnician.
-  ///
-  /// In az, this message translates to:
-  /// **'Texnik'**
-  String get roleTechnician;
-
-  /// No description provided for @roleSales.
-  ///
-  /// In az, this message translates to:
-  /// **'Satış'**
-  String get roleSales;
 
   /// No description provided for @loginTitle.
   ///
@@ -388,8 +274,14 @@ abstract class AppLocalizations {
   /// No description provided for @loginHelp.
   ///
   /// In az, this message translates to:
-  /// **'Hesabı müdir açır. Parolu unutmusansa, müdirə de, yenisini versin.'**
+  /// **'Hesabı şirkətinin rəhbəri açır. Parolu unutmusansa, ondan yenisini istə.'**
   String get loginHelp;
+
+  /// No description provided for @loginUsernameHint.
+  ///
+  /// In az, this message translates to:
+  /// **'Məsələn: elvin.logi'**
+  String get loginUsernameHint;
 
   /// No description provided for @noAccessTitle.
   ///
@@ -400,20 +292,38 @@ abstract class AppLocalizations {
   /// No description provided for @noAccessBody.
   ///
   /// In az, this message translates to:
-  /// **'Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, müdirə de.'**
+  /// **'Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, rəhbərinə de.'**
   String get noAccessBody;
 
-  /// No description provided for @fieldEmail.
+  /// No description provided for @companyPausedTitle.
   ///
   /// In az, this message translates to:
-  /// **'E-poçt'**
-  String get fieldEmail;
+  /// **'Şirkət dayandırılıb'**
+  String get companyPausedTitle;
 
-  /// No description provided for @fieldEmailError.
+  /// No description provided for @companyPausedBody.
   ///
   /// In az, this message translates to:
-  /// **'E-poçtu düzgün yaz, məsələn: ad@logi.az'**
-  String get fieldEmailError;
+  /// **'Şirkətinin girişi müvəqqəti bağlıdır. Rəhbərinə müraciət et.'**
+  String get companyPausedBody;
+
+  /// No description provided for @fieldUsername.
+  ///
+  /// In az, this message translates to:
+  /// **'İstifadəçi adı'**
+  String get fieldUsername;
+
+  /// No description provided for @fieldUsernameHelper.
+  ///
+  /// In az, this message translates to:
+  /// **'Kiçik latın hərfləri və rəqəm, məsələn: elvin'**
+  String get fieldUsernameHelper;
+
+  /// No description provided for @fieldUsernameError.
+  ///
+  /// In az, this message translates to:
+  /// **'2-30 simvol: kiçik latın hərfləri, rəqəm və nöqtə'**
+  String get fieldUsernameError;
 
   /// No description provided for @fieldPassword.
   ///
@@ -478,8 +388,14 @@ abstract class AppLocalizations {
   /// No description provided for @fieldNameError.
   ///
   /// In az, this message translates to:
-  /// **'Ad 2-80 simvol olmalıdır'**
+  /// **'2-80 simvol olmalıdır'**
   String get fieldNameError;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu sahəni doldur'**
+  String get fieldRequired;
 
   /// No description provided for @fieldRole.
   ///
@@ -487,11 +403,107 @@ abstract class AppLocalizations {
   /// **'Rol'**
   String get fieldRole;
 
+  /// No description provided for @fieldGroup.
+  ///
+  /// In az, this message translates to:
+  /// **'Qrup'**
+  String get fieldGroup;
+
+  /// No description provided for @fieldNote.
+  ///
+  /// In az, this message translates to:
+  /// **'Qeyd'**
+  String get fieldNote;
+
+  /// No description provided for @fieldTaskText.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq'**
+  String get fieldTaskText;
+
+  /// No description provided for @fieldTaskHint.
+  ///
+  /// In az, this message translates to:
+  /// **'Nə edilməlidir?'**
+  String get fieldTaskHint;
+
+  /// No description provided for @fieldAssignees.
+  ///
+  /// In az, this message translates to:
+  /// **'Kim görəcək'**
+  String get fieldAssignees;
+
+  /// No description provided for @fieldDue.
+  ///
+  /// In az, this message translates to:
+  /// **'Son vaxt'**
+  String get fieldDue;
+
+  /// No description provided for @fieldJobType.
+  ///
+  /// In az, this message translates to:
+  /// **'İş növü'**
+  String get fieldJobType;
+
+  /// No description provided for @fieldCustomer.
+  ///
+  /// In az, this message translates to:
+  /// **'Müştəri'**
+  String get fieldCustomer;
+
+  /// No description provided for @fieldCustomerName.
+  ///
+  /// In az, this message translates to:
+  /// **'Müştərinin adı'**
+  String get fieldCustomerName;
+
+  /// No description provided for @fieldPhone.
+  ///
+  /// In az, this message translates to:
+  /// **'Telefon'**
+  String get fieldPhone;
+
+  /// No description provided for @fieldAddress.
+  ///
+  /// In az, this message translates to:
+  /// **'Ünvan'**
+  String get fieldAddress;
+
+  /// No description provided for @fieldCreatedBy.
+  ///
+  /// In az, this message translates to:
+  /// **'Yaradan'**
+  String get fieldCreatedBy;
+
   /// No description provided for @homeGreeting.
   ///
   /// In az, this message translates to:
   /// **'Salam, {name}'**
   String homeGreeting(String name);
+
+  /// No description provided for @homeCount.
+  ///
+  /// In az, this message translates to:
+  /// **'{count, plural, =0{Açıq tapşırıq yoxdur} other{{count} açıq tapşırıq}}'**
+  String homeCount(int count);
+
+  /// No description provided for @filterOpen.
+  ///
+  /// In az, this message translates to:
+  /// **'Açıq ({count})'**
+  String filterOpen(int count);
+
+  /// No description provided for @filterBlocked.
+  ///
+  /// In az, this message translates to:
+  /// **'Bitmədi ({count})'**
+  String filterBlocked(int count);
+
+  /// No description provided for @filterDone.
+  ///
+  /// In az, this message translates to:
+  /// **'Bitmiş'**
+  String get filterDone;
 
   /// No description provided for @tasksEmptyTitle.
   ///
@@ -502,8 +514,488 @@ abstract class AppLocalizations {
   /// No description provided for @tasksEmptyBody.
   ///
   /// In az, this message translates to:
-  /// **'Sənə tapşırıq veriləndə burada görünəcək.'**
+  /// **'Yeni tapşırıq olanda burada görünəcək.'**
   String get tasksEmptyBody;
+
+  /// No description provided for @tasksEmptyFilter.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu siyahı boşdur.'**
+  String get tasksEmptyFilter;
+
+  /// No description provided for @taskNew.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni tapşırıq'**
+  String get taskNew;
+
+  /// No description provided for @taskEdit.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırığı dəyiş'**
+  String get taskEdit;
+
+  /// No description provided for @taskSend.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırığı göndər'**
+  String get taskSend;
+
+  /// No description provided for @taskCreated.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq göndərildi'**
+  String get taskCreated;
+
+  /// No description provided for @taskUrgent.
+  ///
+  /// In az, this message translates to:
+  /// **'Təcili'**
+  String get taskUrgent;
+
+  /// No description provided for @taskUnassigned.
+  ///
+  /// In az, this message translates to:
+  /// **'Hələ heç kimə verilməyib'**
+  String get taskUnassigned;
+
+  /// No description provided for @taskWholeGroup.
+  ///
+  /// In az, this message translates to:
+  /// **'{name}, bütün qrup'**
+  String taskWholeGroup(String name);
+
+  /// No description provided for @taskDue.
+  ///
+  /// In az, this message translates to:
+  /// **'Son vaxt: {time}'**
+  String taskDue(String time);
+
+  /// No description provided for @taskLate.
+  ///
+  /// In az, this message translates to:
+  /// **'Gecikir: {time}'**
+  String taskLate(String time);
+
+  /// No description provided for @taskHistory.
+  ///
+  /// In az, this message translates to:
+  /// **'Gedişat'**
+  String get taskHistory;
+
+  /// No description provided for @taskMissingTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq açılmır'**
+  String get taskMissingTitle;
+
+  /// No description provided for @taskMissingBody.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq başqasına verilib və ya internet yoxdur.'**
+  String get taskMissingBody;
+
+  /// No description provided for @assignChosen.
+  ///
+  /// In az, this message translates to:
+  /// **'{count, plural, other{{count} işçi seçilib}}'**
+  String assignChosen(int count);
+
+  /// No description provided for @assignNobody.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi seçməsən, tapşırığı rəhbər görəcək və özü təyin edəcək.'**
+  String get assignNobody;
+
+  /// No description provided for @assignGroup.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi seçməsən, tapşırığı bütün qrup görəcək.'**
+  String get assignGroup;
+
+  /// No description provided for @dueChoose.
+  ///
+  /// In az, this message translates to:
+  /// **'Tarix və saat seç'**
+  String get dueChoose;
+
+  /// No description provided for @dueClear.
+  ///
+  /// In az, this message translates to:
+  /// **'Vaxtı sil'**
+  String get dueClear;
+
+  /// No description provided for @customerFromBase.
+  ///
+  /// In az, this message translates to:
+  /// **'Bazadan seç'**
+  String get customerFromBase;
+
+  /// No description provided for @openMap.
+  ///
+  /// In az, this message translates to:
+  /// **'Xəritədə aç'**
+  String get openMap;
+
+  /// No description provided for @callCustomer.
+  ///
+  /// In az, this message translates to:
+  /// **'Zəng et'**
+  String get callCustomer;
+
+  /// No description provided for @eventCreated.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq yaradıldı'**
+  String get eventCreated;
+
+  /// No description provided for @eventUpdated.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq dəyişdirildi'**
+  String get eventUpdated;
+
+  /// No description provided for @eventReturned.
+  ///
+  /// In az, this message translates to:
+  /// **'Geri qaytarıldı'**
+  String get eventReturned;
+
+  /// No description provided for @finishTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırığı bitir'**
+  String get finishTitle;
+
+  /// No description provided for @finishNote.
+  ///
+  /// In az, this message translates to:
+  /// **'Qeyd: nə edildi?'**
+  String get finishNote;
+
+  /// No description provided for @finishSend.
+  ///
+  /// In az, this message translates to:
+  /// **'Bitir və göndər'**
+  String get finishSend;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Niyə bitmədi?'**
+  String get blockTitle;
+
+  /// No description provided for @blockReason.
+  ///
+  /// In az, this message translates to:
+  /// **'Səbəb'**
+  String get blockReason;
+
+  /// No description provided for @blockSend.
+  ///
+  /// In az, this message translates to:
+  /// **'Rəhbərə bildir'**
+  String get blockSend;
+
+  /// No description provided for @noteRequired.
+  ///
+  /// In az, this message translates to:
+  /// **'Səbəbi yaz'**
+  String get noteRequired;
+
+  /// No description provided for @returnTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Nə düzəldilməlidir?'**
+  String get returnTitle;
+
+  /// No description provided for @returnReason.
+  ///
+  /// In az, this message translates to:
+  /// **'Səbəb'**
+  String get returnReason;
+
+  /// No description provided for @photo.
+  ///
+  /// In az, this message translates to:
+  /// **'Şəkil'**
+  String get photo;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In az, this message translates to:
+  /// **'Kamera'**
+  String get photoCamera;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In az, this message translates to:
+  /// **'Şəkil seç'**
+  String get photoGallery;
+
+  /// No description provided for @photoOpen.
+  ///
+  /// In az, this message translates to:
+  /// **'Şəkli böyüt'**
+  String get photoOpen;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In az, this message translates to:
+  /// **'Şəkli çıxar'**
+  String get photoRemove;
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Müştərilər'**
+  String get customersTitle;
+
+  /// No description provided for @customersEmpty.
+  ///
+  /// In az, this message translates to:
+  /// **'Hələ müştəri yoxdur.'**
+  String get customersEmpty;
+
+  /// No description provided for @customerNew.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni müştəri'**
+  String get customerNew;
+
+  /// No description provided for @customerMissing.
+  ///
+  /// In az, this message translates to:
+  /// **'Müştəri tapılmadı'**
+  String get customerMissing;
+
+  /// No description provided for @customerTasks.
+  ///
+  /// In az, this message translates to:
+  /// **'Keçmiş işlər'**
+  String get customerTasks;
+
+  /// No description provided for @chatGeneral.
+  ///
+  /// In az, this message translates to:
+  /// **'Ümumi söhbət'**
+  String get chatGeneral;
+
+  /// No description provided for @chatGeneralHint.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkətin bütün işçiləri'**
+  String get chatGeneralHint;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In az, this message translates to:
+  /// **'Mesaj yaz'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In az, this message translates to:
+  /// **'Göndər'**
+  String get chatSend;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Hələ mesaj yoxdur'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In az, this message translates to:
+  /// **'İlk mesajı sən yaz.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Bildirişlər'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In az, this message translates to:
+  /// **'Bildiriş yoxdur'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxEmptyBody.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq və mesaj xəbərləri burada görünəcək.'**
+  String get inboxEmptyBody;
+
+  /// No description provided for @noticeUnread.
+  ///
+  /// In az, this message translates to:
+  /// **'Oxunmayıb'**
+  String get noticeUnread;
+
+  /// No description provided for @noticeAssigned.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni tapşırıq'**
+  String get noticeAssigned;
+
+  /// No description provided for @noticeUpdated.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq dəyişdi'**
+  String get noticeUpdated;
+
+  /// No description provided for @noticeReturned.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq geri qaytarıldı'**
+  String get noticeReturned;
+
+  /// No description provided for @noticeOnWay.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi yola çıxdı'**
+  String get noticeOnWay;
+
+  /// No description provided for @noticeStarted.
+  ///
+  /// In az, this message translates to:
+  /// **'İş başladı'**
+  String get noticeStarted;
+
+  /// No description provided for @noticeDone.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq bitdi'**
+  String get noticeDone;
+
+  /// No description provided for @noticeBlocked.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq bitmədi'**
+  String get noticeBlocked;
+
+  /// No description provided for @noticeMessage.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni mesaj'**
+  String get noticeMessage;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Aylıq hesabat'**
+  String get reportTitle;
+
+  /// No description provided for @monthPrevious.
+  ///
+  /// In az, this message translates to:
+  /// **'Əvvəlki ay'**
+  String get monthPrevious;
+
+  /// No description provided for @monthNext.
+  ///
+  /// In az, this message translates to:
+  /// **'Növbəti ay'**
+  String get monthNext;
+
+  /// No description provided for @reportWorker.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi'**
+  String get reportWorker;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In az, this message translates to:
+  /// **'Bitib'**
+  String get reportDone;
+
+  /// No description provided for @reportCreated.
+  ///
+  /// In az, this message translates to:
+  /// **'Yaradılıb'**
+  String get reportCreated;
+
+  /// No description provided for @reportOpen.
+  ///
+  /// In az, this message translates to:
+  /// **'Açıq'**
+  String get reportOpen;
+
+  /// No description provided for @reportBlocked.
+  ///
+  /// In az, this message translates to:
+  /// **'Bitmədi'**
+  String get reportBlocked;
+
+  /// No description provided for @reportAverage.
+  ///
+  /// In az, this message translates to:
+  /// **'Orta vaxt (dəqiqə)'**
+  String get reportAverage;
+
+  /// No description provided for @reportOpenNow.
+  ///
+  /// In az, this message translates to:
+  /// **'İndi açıq'**
+  String get reportOpenNow;
+
+  /// No description provided for @reportBlockedNow.
+  ///
+  /// In az, this message translates to:
+  /// **'İndi bitməyən'**
+  String get reportBlockedNow;
+
+  /// No description provided for @reportLate.
+  ///
+  /// In az, this message translates to:
+  /// **'Gec bitib'**
+  String get reportLate;
+
+  /// No description provided for @reportAverageValue.
+  ///
+  /// In az, this message translates to:
+  /// **'orta {time}'**
+  String reportAverageValue(String time);
+
+  /// No description provided for @reportOpenValue.
+  ///
+  /// In az, this message translates to:
+  /// **'{count} açıq'**
+  String reportOpenValue(int count);
+
+  /// No description provided for @reportBlockedValue.
+  ///
+  /// In az, this message translates to:
+  /// **'{count} bitmədi'**
+  String reportBlockedValue(int count);
+
+  /// No description provided for @reportCopy.
+  ///
+  /// In az, this message translates to:
+  /// **'Excel üçün kopyala'**
+  String get reportCopy;
+
+  /// No description provided for @reportCopied.
+  ///
+  /// In az, this message translates to:
+  /// **'Kopyalandı. Excel-də yapışdır.'**
+  String get reportCopied;
+
+  /// No description provided for @minutes.
+  ///
+  /// In az, this message translates to:
+  /// **'{count} dəq'**
+  String minutes(int count);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In az, this message translates to:
+  /// **'{hours} s {minutes} dəq'**
+  String hoursMinutes(int hours, int minutes);
 
   /// No description provided for @usersTitle.
   ///
@@ -529,23 +1021,17 @@ abstract class AppLocalizations {
   /// **'Hesabı aç'**
   String get userCreateAction;
 
-  /// No description provided for @userSaveAction.
-  ///
-  /// In az, this message translates to:
-  /// **'Yadda saxla'**
-  String get userSaveAction;
-
   /// No description provided for @userCreated.
   ///
   /// In az, this message translates to:
-  /// **'Hesab açıldı'**
-  String get userCreated;
+  /// **'Hesab açıldı: {login}'**
+  String userCreated(String login);
 
-  /// No description provided for @userSaved.
+  /// No description provided for @userLogin.
   ///
   /// In az, this message translates to:
-  /// **'Yadda saxlanıldı'**
-  String get userSaved;
+  /// **'Giriş adı: {login}'**
+  String userLogin(String login);
 
   /// No description provided for @userBlocked.
   ///
@@ -565,6 +1051,18 @@ abstract class AppLocalizations {
   /// **'Söndürsən, işçi dərhal tətbiqdən çıxarılır.'**
   String get userActiveHelp;
 
+  /// No description provided for @userCanCreate.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq yarada bilər'**
+  String get userCanCreate;
+
+  /// No description provided for @userCanCreateHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu işçi üçün rolun icazəsindən fərqli ola bilər.'**
+  String get userCanCreateHelp;
+
   /// No description provided for @userNotFoundTitle.
   ///
   /// In az, this message translates to:
@@ -577,16 +1075,274 @@ abstract class AppLocalizations {
   /// **'Bu hesab siyahıda yoxdur.'**
   String get userNotFoundBody;
 
+  /// No description provided for @companySettings.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkət ayarları'**
+  String get companySettings;
+
+  /// No description provided for @fieldCompanyName.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkətin adı'**
+  String get fieldCompanyName;
+
+  /// No description provided for @fieldCompanyCode.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkətin kodu'**
+  String get fieldCompanyCode;
+
+  /// No description provided for @fieldCodeHelper.
+  ///
+  /// In az, this message translates to:
+  /// **'2-16 kiçik latın hərfi və rəqəm. Giriş adının sonunda olur, sonra dəyişmir.'**
+  String get fieldCodeHelper;
+
+  /// No description provided for @fieldCodeError.
+  ///
+  /// In az, this message translates to:
+  /// **'2-16 kiçik latın hərfi və ya rəqəm'**
+  String get fieldCodeError;
+
+  /// No description provided for @companyCodeInfo.
+  ///
+  /// In az, this message translates to:
+  /// **'Kod: {code}. Giriş adları belə bitir: .{code}'**
+  String companyCodeInfo(String code);
+
+  /// No description provided for @logoChoose.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqo seç'**
+  String get logoChoose;
+
+  /// No description provided for @logoRemove.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqonu sil'**
+  String get logoRemove;
+
+  /// No description provided for @jobTypesTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'İş növləri'**
+  String get jobTypesTitle;
+
+  /// No description provided for @jobTypesHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Məsələn: kamera quraşdırma, lift təmiri.'**
+  String get jobTypesHelp;
+
+  /// No description provided for @jobTypeAdd.
+  ///
+  /// In az, this message translates to:
+  /// **'İş növü əlavə et'**
+  String get jobTypeAdd;
+
+  /// No description provided for @groupsTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Qruplar'**
+  String get groupsTitle;
+
+  /// No description provided for @groupsHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Qrup başçısı yalnız öz qrupuna tapşırıq verir.'**
+  String get groupsHelp;
+
+  /// No description provided for @groupAdd.
+  ///
+  /// In az, this message translates to:
+  /// **'Qrup əlavə et'**
+  String get groupAdd;
+
+  /// No description provided for @rolesTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Rollar'**
+  String get rolesTitle;
+
+  /// No description provided for @rolesHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Adı özün yaz, səlahiyyəti siyahıdan seç.'**
+  String get rolesHelp;
+
+  /// No description provided for @roleAdd.
+  ///
+  /// In az, this message translates to:
+  /// **'Rol əlavə et'**
+  String get roleAdd;
+
+  /// No description provided for @roleDelete.
+  ///
+  /// In az, this message translates to:
+  /// **'Rolu sil'**
+  String get roleDelete;
+
+  /// No description provided for @roleLevel.
+  ///
+  /// In az, this message translates to:
+  /// **'Səlahiyyət'**
+  String get roleLevel;
+
+  /// No description provided for @roleCreates.
+  ///
+  /// In az, this message translates to:
+  /// **'tapşırıq yaradır'**
+  String get roleCreates;
+
+  /// No description provided for @fieldRoleName.
+  ///
+  /// In az, this message translates to:
+  /// **'Rolun adı'**
+  String get fieldRoleName;
+
+  /// No description provided for @fieldRoleHint.
+  ///
+  /// In az, this message translates to:
+  /// **'Məsələn: Baş mühəndis'**
+  String get fieldRoleHint;
+
+  /// No description provided for @fieldItemName.
+  ///
+  /// In az, this message translates to:
+  /// **'Ad'**
+  String get fieldItemName;
+
+  /// No description provided for @levelManager.
+  ///
+  /// In az, this message translates to:
+  /// **'Rəhbər'**
+  String get levelManager;
+
+  /// No description provided for @levelManagerHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Hər şeyi görür, işçiləri və ayarları idarə edir.'**
+  String get levelManagerHelp;
+
+  /// No description provided for @levelLead.
+  ///
+  /// In az, this message translates to:
+  /// **'Qrup başçısı'**
+  String get levelLead;
+
+  /// No description provided for @levelLeadHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Öz qrupunun tapşırıqlarını və hesabatını görür.'**
+  String get levelLeadHelp;
+
+  /// No description provided for @levelWorker.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçi'**
+  String get levelWorker;
+
+  /// No description provided for @levelWorkerHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Ona və qrupuna verilən tapşırıqları görür.'**
+  String get levelWorkerHelp;
+
+  /// No description provided for @levelSales.
+  ///
+  /// In az, this message translates to:
+  /// **'Satış, operator'**
+  String get levelSales;
+
+  /// No description provided for @levelSalesHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Yaratdığı tapşırıqları izləyir.'**
+  String get levelSalesHelp;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Admin paneli'**
+  String get adminTitle;
+
+  /// No description provided for @adminCompanies.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkətlər'**
+  String get adminCompanies;
+
+  /// No description provided for @adminNewCompany.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni şirkət'**
+  String get adminNewCompany;
+
+  /// No description provided for @adminNoCompanies.
+  ///
+  /// In az, this message translates to:
+  /// **'Hələ şirkət yoxdur'**
+  String get adminNoCompanies;
+
+  /// No description provided for @adminNoCompaniesBody.
+  ///
+  /// In az, this message translates to:
+  /// **'İlk şirkəti yuxarıdakı düymə ilə aç.'**
+  String get adminNoCompaniesBody;
+
+  /// No description provided for @adminFirstManager.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkətin rəhbəri'**
+  String get adminFirstManager;
+
+  /// No description provided for @adminCreate.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkəti yarat'**
+  String get adminCreate;
+
+  /// No description provided for @companyPaused.
+  ///
+  /// In az, this message translates to:
+  /// **'Dayandırılıb'**
+  String get companyPaused;
+
+  /// No description provided for @companyPause.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkəti dayandır'**
+  String get companyPause;
+
+  /// No description provided for @companyResume.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkəti yenidən aç'**
+  String get companyResume;
+
+  /// No description provided for @companyPauseAsk.
+  ///
+  /// In az, this message translates to:
+  /// **'{name} dayandırılsın?'**
+  String companyPauseAsk(String name);
+
+  /// No description provided for @companyPauseHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Bütün işçiləri dərhal girişi itirəcək. Məlumat silinmir, istənilən vaxt yenidən aça bilərsən.'**
+  String get companyPauseHelp;
+
   /// No description provided for @errorInvalidCredentials.
   ///
   /// In az, this message translates to:
-  /// **'E-poçt və ya parol səhvdir.'**
+  /// **'İstifadəçi adı və ya parol səhvdir.'**
   String get errorInvalidCredentials;
 
   /// No description provided for @errorAccountBlocked.
   ///
   /// In az, this message translates to:
-  /// **'Hesabın bağlıdır. Müdirə de.'**
+  /// **'Hesabın bağlıdır. Rəhbərinə de.'**
   String get errorAccountBlocked;
 
   /// No description provided for @errorTooManyAttempts.
@@ -601,11 +1357,47 @@ abstract class AppLocalizations {
   /// **'İnternet yoxdur. Bağlantını yoxla və yenidən cəhd et.'**
   String get errorOffline;
 
-  /// No description provided for @errorEmailTaken.
+  /// No description provided for @errorUsernameTaken.
   ///
   /// In az, this message translates to:
-  /// **'Bu e-poçtla hesab artıq var.'**
-  String get errorEmailTaken;
+  /// **'Bu istifadəçi adı tutulub, başqasını yaz.'**
+  String get errorUsernameTaken;
+
+  /// No description provided for @errorCodeTaken.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu kod başqa şirkətdədir.'**
+  String get errorCodeTaken;
+
+  /// No description provided for @errorLastManager.
+  ///
+  /// In az, this message translates to:
+  /// **'Şirkətdə ən azı bir aktiv rəhbər qalmalıdır.'**
+  String get errorLastManager;
+
+  /// No description provided for @errorInUse.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu rol və ya qrup işçilərdə istifadə olunur. Əvvəl işçiləri dəyiş.'**
+  String get errorInUse;
+
+  /// No description provided for @errorChanged.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq artıq dəyişib. Son vəziyyətə bax.'**
+  String get errorChanged;
+
+  /// No description provided for @errorBadPhoto.
+  ///
+  /// In az, this message translates to:
+  /// **'Şəkil alınmadı. JPEG və ya PNG seç, icazəni yoxla.'**
+  String get errorBadPhoto;
+
+  /// No description provided for @errorBadLogo.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqo JPEG və ya PNG olmalı, 150 KB-dan kiçik olmalıdır.'**
+  String get errorBadLogo;
 
   /// No description provided for @errorNotAllowed.
   ///
@@ -622,8 +1414,14 @@ abstract class AppLocalizations {
   /// No description provided for @errorNotAvailable.
   ///
   /// In az, this message translates to:
-  /// **'Bu əməliyyat serverdə hələ açılmayıb.'**
+  /// **'Server hələ qoşulmayıb.'**
   String get errorNotAvailable;
+
+  /// No description provided for @errorCannotOpen.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu cihazda açılmadı.'**
+  String get errorCannotOpen;
 
   /// No description provided for @errorUnknown.
   ///
@@ -643,7 +1441,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['az'].contains(locale.languageCode);
+      <String>['az', 'en', 'ru'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -654,6 +1452,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'az':
       return AppLocalizationsAz();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ru':
+      return AppLocalizationsRu();
   }
 
   throw FlutterError(

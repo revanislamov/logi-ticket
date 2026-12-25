@@ -1,3 +1,4 @@
+import '../../company/domain/company.dart';
 import 'app_user.dart';
 
 sealed class Session {
@@ -8,13 +9,16 @@ class SignedOut extends Session {
   const SignedOut();
 }
 
-/// Hesab var, amma bağlanıb və ya profili yoxdur.
+/// Hesab bağlıdır, profili yoxdur və ya şirkət dayandırılıb.
 class NoAccess extends Session {
-  const NoAccess();
+  const NoAccess({this.companyPaused = false});
+
+  final bool companyPaused;
 }
 
 class SignedIn extends Session {
-  const SignedIn(this.user);
+  const SignedIn(this.user, this.company);
 
   final AppUser user;
+  final Company company;
 }

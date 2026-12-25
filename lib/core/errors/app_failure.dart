@@ -1,12 +1,17 @@
 import '../../l10n/app_localizations.dart';
 
-/// İstifadəçiyə göstərilən xətalar. Firebase kodları repository-də buna çevrilir.
+/// İstifadəçiyə göstərilən xətalar. Firebase və server kodları buna çevrilir.
 enum AppFailure implements Exception {
   invalidCredentials,
   accountBlocked,
   tooManyAttempts,
   offline,
-  emailTaken,
+  usernameTaken,
+  codeTaken,
+  lastManager,
+  inUse,
+  changedMeanwhile,
+  badPhoto,
   notAllowed,
   invalidInput,
   notAvailable,
@@ -17,7 +22,12 @@ enum AppFailure implements Exception {
     accountBlocked => l.errorAccountBlocked,
     tooManyAttempts => l.errorTooManyAttempts,
     offline => l.errorOffline,
-    emailTaken => l.errorEmailTaken,
+    usernameTaken => l.errorUsernameTaken,
+    codeTaken => l.errorCodeTaken,
+    lastManager => l.errorLastManager,
+    inUse => l.errorInUse,
+    changedMeanwhile => l.errorChanged,
+    badPhoto => l.errorBadPhoto,
     notAllowed => l.errorNotAllowed,
     invalidInput => l.errorInvalidInput,
     notAvailable => l.errorNotAvailable,

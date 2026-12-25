@@ -5,12 +5,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Firestore/Storage emulyatoru JDK 25+ istəyir, sistemin standart Java-sı dəyişmir.
+# Firestore emulyatoru JDK 25+ istəyir, sistemin standart Java-sı dəyişmir.
 export JAVA_HOME="${EMULATOR_JAVA_HOME:-/usr/lib/jvm/java-25-openjdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
 [[ -x "$JAVA_HOME/bin/java" ]] || { echo "JDK 25 tapılmadı: $JAVA_HOME" >&2; exit 1; }
 
 mkdir -p emulator-data
 exec firebase emulators:start --project demo-logi-ticket \
-  --only auth,firestore,functions,storage \
+  --only auth,firestore \
   --import emulator-data --export-on-exit emulator-data

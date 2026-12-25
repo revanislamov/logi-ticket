@@ -1,1 +1,23 @@
-{ "indexes": [], "fieldOverrides": [] }
+{
+  "indexes": [
+    { "collectionGroup": "tasks", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "open", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "tasks", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "viewers", "arrayConfig": "CONTAINS" }, { "fieldPath": "open", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "tasks", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "customerId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "tasks", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "viewers", "arrayConfig": "CONTAINS" }, { "fieldPath": "customerId", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "users", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "name", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "devices", "fieldPath": "token", "indexes": [
+      { "queryScope": "COLLECTION", "order": "ASCENDING" },
+      { "queryScope": "COLLECTION_GROUP", "order": "ASCENDING" } ] },
+    { "collectionGroup": "photos", "fieldPath": "data", "indexes": [] },
+    { "collectionGroup": "messages", "fieldPath": "photo", "indexes": [] }
+  ]
+}

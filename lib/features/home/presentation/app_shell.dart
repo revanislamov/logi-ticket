@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/logi_theme.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/floating_nav.dart';
-import '../../../core/widgets/logi_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../company/presentation/company_logo.dart';
+import '../../inbox/data/inbox_repository.dart';
 
-/// Daxil olmuş işçinin əsas çərçivəsi: loqo yuxarıda, üzən menyu aşağıda.
+/// Daxil olmuş işçinin çərçivəsi: yuxarıda şirkət və bildirişlər, aşağıda menyu.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.location, required this.child, super.key});
 
@@ -18,12 +19,22 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final isDirector = ref.watch(currentUserProvider)?.isDirector ?? false;
+    final company = ref.watch(currentCompanyProvider);
+    final unreadTasks = ref.watch(unreadTasksProvider);
+    // Tapşırıq çatının mesajı tapşırığın öz səhifəsində görünür,
+    // buna baxmayaraq menyuda da sayılır ki, gözdən qaçmasın.
+    final unreadChats = ref.watch(unreadChatsProvider).length;
     final tabs = [
-      ('/', FloatingNavItem(Icons.checklist, l.navTasks)),
-      if (isDirector)
-        ('/users', FloatingNavItem(Icons.group_outlined, l.navUsers)),
-      ('/profile', FloatingNavItem(Icons.person_outline, l.navProfile)),
+      ('/', FloatingNavItem(Icons.confirmation_number_outlined, l.navTasks)),
+      (
+        '/chats',
+        FloatingNavItem(
+          Icons.chat_bubble_outline,
+          l.navChat,
+          badge: unreadChats,
+        ),
+      ),
+      ('/menu', FloatingNavItem(Icons.grid_view_outlined, l.navMenu)),
     ];
     final index = tabs.indexWhere((t) => t.$1 == location);
     return Scaffold(
@@ -32,20 +43,41 @@ class AppShell extends ConsumerWidget {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    LogiSize.gutter,
-                    16,
-                    LogiSize.gutter,
-                    16,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSize.gutter,
+                    12,
+                    AppSize.gutter,
+                    12,
                   ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: LogiLogo(),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      if (company != null) CompanyLogo(companyId: company.id),
+                      Expanded(
+                        child: Text(
+                          company?.name ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.titleMedium,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l.inboxTitle,
+                        icon: Badge.count(
+                          count: unreadTasks,
+                          isLabelVisible: unreadTasks > 0,
+                          backgroundColor: context.colors.accent,
+                          textColor: context.colors.onAccent,
+                          child: const Icon(Icons.notifications_none),
+                        ),
+                        onPressed: () => context.push('/inbox'),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(child: child),
@@ -56,9 +88,9 @@ class AppShell extends ConsumerWidget {
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(
-          LogiSize.gutter,
+          AppSize.gutter,
           0,
-          LogiSize.gutter,
+          AppSize.gutter,
           16,
         ),
         child: Row(
@@ -79,9 +111,10 @@ class AppShell extends ConsumerWidget {
 }
 
 /// Menyunun altında qalmamaq üçün siyahıların aşağı boşluğu.
+const double shellBottom = 120;
 const shellPadding = EdgeInsets.fromLTRB(
-  LogiSize.gutter,
+  AppSize.gutter,
   8,
-  LogiSize.gutter,
-  128,
+  AppSize.gutter,
+  shellBottom,
 );

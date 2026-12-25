@@ -1,17 +1,10 @@
-/// Tapşırığın vəziyyəti. Axın: yeni → yolda → işdə → bitdi / qaldı.
+/// Tapşırığın vəziyyəti. Axın: yeni → yolda → işdə → bitdi / bitmədi.
 enum TaskStatus {
-  /// Tapşırıq verilib, icraçı hələ çıxmayıb.
   fresh,
-
-  /// "Ofisdən çıxdım" basılıb.
   onWay,
-
-  /// "Başladım" basılıb.
   inProgress,
-
-  /// İş bitib, qeyd yazılıb.
   done,
 
-  /// İş dayanıb, səbəb yazılıb.
+  /// İş bitməyib, səbəb yazılıb. Rəhbər yenidən təyin edir.
   blocked,
 }

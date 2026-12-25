@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/logi_theme.dart';
+import '../theme/app_theme.dart';
 
 class FloatingNavItem {
-  const FloatingNavItem(this.icon, this.label);
+  const FloatingNavItem(this.icon, this.label, {this.badge = 0});
 
   final IconData icon;
   final String label;
+
+  /// Oxunmamışların sayı, 0 olanda görünmür.
+  final int badge;
 }
 
-/// Üzən alt menyu. Aktiv bənd qara kapsuldur və adını göstərir.
+/// Üzən alt menyu. Aktiv bənd limon kapsuldur və adını göstərir.
 class FloatingNav extends StatelessWidget {
   const FloatingNav({
     required this.items,
@@ -24,12 +27,12 @@ class FloatingNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.logi;
+    final c = context.colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220);
     return Material(
-      color: c.surface,
+      color: c.surfaceHigh,
       elevation: 6,
       shape: const StadiumBorder(),
       child: Padding(
@@ -44,10 +47,12 @@ class FloatingNav extends StatelessWidget {
                 child: Semantics(
                   selected: i == index,
                   button: true,
-                  label: item.label,
+                  label: item.badge > 0
+                      ? '${item.label}, ${item.badge}'
+                      : item.label,
                   excludeSemantics: true,
                   child: Material(
-                    color: i == index ? c.selected : c.surface,
+                    color: i == index ? c.accent : c.surfaceHigh,
                     shape: const StadiumBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -57,8 +62,8 @@ class FloatingNav extends StatelessWidget {
                         curve: Curves.easeOut,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
-                            minWidth: LogiSize.touch,
-                            minHeight: LogiSize.touch,
+                            minWidth: AppSize.touch,
+                            minHeight: AppSize.touch,
                           ),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
@@ -69,9 +74,17 @@ class FloatingNav extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               spacing: 8,
                               children: [
-                                Icon(
-                                  item.icon,
-                                  color: i == index ? c.onSelected : c.ink,
+                                Badge.count(
+                                  count: item.badge,
+                                  isLabelVisible: item.badge > 0,
+                                  backgroundColor: i == index
+                                      ? c.onAccent
+                                      : c.accent,
+                                  textColor: i == index ? c.accent : c.onAccent,
+                                  child: Icon(
+                                    item.icon,
+                                    color: i == index ? c.onAccent : c.ink,
+                                  ),
                                 ),
                                 if (i == index)
                                   Flexible(
@@ -80,7 +93,7 @@ class FloatingNav extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: context.text.labelMedium!.copyWith(
-                                        color: c.onSelected,
+                                        color: c.onAccent,
                                       ),
                                     ),
                                   ),

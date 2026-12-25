@@ -1,57 +1,46 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/errors/app_failure.dart';
-import '../../../core/theme/logi_theme.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_mark.dart';
 import '../../../core/widgets/busy_button.dart';
-import '../../../core/widgets/logi_logo.dart';
+import '../../../core/widgets/language_picker.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/password_field.dart';
+import '../../../core/widgets/submit.dart';
 import '../../../core/widgets/validators.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({this.admin = false, super.key});
+
+  final bool admin;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> with Submitting {
   final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  final _username = TextEditingController();
   final _password = TextEditingController();
-  var _busy = false;
-  AppFailure? _failure;
 
   @override
   void dispose() {
-    _email.dispose();
+    _username.dispose();
     _password.dispose();
     super.dispose();
   }
 
+  /// Uğurlu girişdə router özü əsas ekrana keçirir.
   Future<void> _submit() async {
-    if (_busy || !_form.currentState!.validate()) return;
-    setState(() {
-      _busy = true;
-      _failure = null;
-    });
-    AppFailure? failure;
-    try {
-      await ref
+    if (busy || !_form.currentState!.validate()) return;
+    await submit(
+      () => ref
           .read(authRepositoryProvider)
-          .signIn(_email.text, _password.text);
-    } on AppFailure catch (e) {
-      failure = e;
-    }
-    // Uğurlu girişdə router özü əsas ekrana keçirir.
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _failure = failure;
-    });
+          .signIn(_username.text, _password.text),
+    );
   }
 
   @override
@@ -73,21 +62,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       const Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: LogiLogo(height: 56),
+                        child: AppMark(size: 52, withName: true),
                       ),
-                      const SizedBox(height: 12),
-                      Text(l.loginTitle, style: context.text.displayMedium),
-                      if (_failure case final failure?)
+                      const SizedBox(height: 20),
+                      Text(
+                        widget.admin ? l.adminTitle : l.loginTitle,
+                        style: context.text.displayMedium,
+                      ),
+                      if (failure case final failure?)
                         ErrorNotice(failure.message(l)),
                       TextFormField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
+                        controller: _username,
                         textInputAction: TextInputAction.next,
                         autocorrect: false,
+                        enableSuggestions: false,
                         autofillHints: const [AutofillHints.username],
                         style: context.text.bodyLarge,
-                        decoration: InputDecoration(labelText: l.fieldEmail),
-                        validator: (v) => Validators.email(l, v),
+                        decoration: InputDecoration(
+                          labelText: l.fieldUsername,
+                          helperText: widget.admin ? null : l.loginUsernameHint,
+                        ),
+                        validator: (v) => Validators.required(l, v),
                       ),
                       PasswordField(
                         controller: _password,
@@ -99,10 +94,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       BusyButton(
                         label: l.loginAction,
-                        busy: _busy,
+                        busy: busy,
                         onPressed: _submit,
                       ),
-                      Text(l.loginHelp, style: context.text.bodyMedium),
+                      if (!widget.admin)
+                        Text(
+                          l.loginHelp,
+                          style: context.text.bodyMedium!.copyWith(
+                            color: context.colors.inkMuted,
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      const LanguagePicker(),
                     ],
                   ),
                 ),

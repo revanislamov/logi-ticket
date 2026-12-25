@@ -1,16 +1,18 @@
-# Logi Group Ticket: agent qaydaları
+# Area Ticket: agent qaydaları
 
 Bu fayl Claude Code və Antigravity CLI (`agy`) üçün ortaq qaydadır. `CLAUDE.md` bunu import edir.
 
 ## Layihə
-Logi Group (IT və yanğın sistemləri) üçün daxili tapşırıq tətbiqi. Android + web, Flutter + Firebase.
+Area Ticket: texniki xidmət şirkətləri (IT, yanğın, lift, kamera və s.) üçün tapşırıq tətbiqi. Android + web, Flutter + Firebase + Vercel.
 
-- Rollar: Müdir (superadmin), IT Lead, Texniklərin başçısı, IT, Texnik, Satış
-- Hesabı yalnız müdir açır, qeydiyyat səhifəsi yoxdur
-- Task axını: Yeni → Ofisdən çıxdım → Başladım → Bitdi (qeyd məcburi) / Qaldı (səbəb məcburi)
-- Hər taskın içində çat var
+- Bir baza, çox şirkət: hər şirkət yalnız öz məlumatını görür. Logi Group nümunə şirkətidir
+- Rolun adını şirkət yazır, səlahiyyəti 4 səviyyədəndir: Rəhbər, Qrup başçısı, İşçi, Satış
+- Giriş: istifadəçi adı + parol (`elvin.logi`). Qeydiyyat səhifəsi yoxdur
+- Tapşırıq axını: Yeni → Ofisdən çıxdım → Başladım → Bitdi (qeyd) / Bitmədi (səbəb məcburi)
+- `lib/main.dart` tətbiq, `lib/main_admin.dart` admin paneli, `server/` Vercel API-si
+- Bütün yazılar API-dən keçir (`POST /api/<əməliyyat>`), client Firestore-u yalnız oxuyur. Yeganə istisna: öz bildirişini oxunmuş etmək
 
-**Cari mərhələ (2026-12-25):** layihə hər şirkət üçün **Area Ticket**-ə çevrilir. Əvvəl suallar bitir, plan təsdiqlənir, sonra logo, dizayn və kod. Bax: `docs/PLAN.md`. Yuxarıdakı Logi təsviri mövcud kodu göstərir.
+Qərarlar: `docs/PLAN.md`. Vəziyyət: `docs/SETUP.md`.
 
 ## Dəyişməz qaydalar
 1. İstifadəçi ilə Azərbaycan dilində, qısa danış.
@@ -24,7 +26,7 @@ Logi Group (IT və yanğın sistemləri) üçün daxili tapşırıq tətbiqi. An
 
 ## Kod
 - Feature-first: `lib/features/<ad>/{data,domain,presentation}`, ortaq hissə `lib/core/`
-- State: Riverpod. Naviqasiya: go_router. Bütün mətnlər `lib/l10n/app_az.arb` faylındadır
+- State: Riverpod. Naviqasiya: go_router. Bütün mətnlər `lib/l10n/app_{az,ru,en}.arb` fayllarındadır, üç dil birlikdə yenilənir
 - Rəng, ölçü və şrift yalnız theme-dən gəlir, widget içində sabit rəng yazılmır. Bax: `docs/DESIGN.md`
 - Toxunma sahəsi min. 48dp. Status həmişə rəng + ikon + mətn
 - Commit-dən əvvəl `flutter analyze` və `flutter test` xətasız keçir

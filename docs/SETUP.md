@@ -3,21 +3,26 @@
 Son yenilənmə: 2026-12-25
 
 ## Harada qalıb
-- [x] Flutter, Chromium, scrcpy, firebase-tools, flutterfire, pluginlər
-- [x] Firebase emulyatorları, bağlı qaydalar, web Firestore sınağı
-- [x] Dizayn sistemi, SVG ikonlar, nümunə ekran (Chromium)
-- [x] Android lisenziyası, SDK paketləri, `logi_pixel`, `flutter doctor -v` təmiz
-- [x] Android emulyatorda nümunə ekran və Firestore sınağı
-- [x] `firebase login`
-- [x] Canlı layihə `logi-ticket-az-a272f` (Spark), Android və web app-ları qeydiyyatdadır
-- [x] Firestore bazası: `europe-west3` (Frankfurt), pulsuz limit. Qaydalar yüklənib (2026-12-24)
-- [x] Android paket adı: `az.logigroup.ticket`
-- [x] Hesablar: giriş, rollar, müdir üçün işçi idarəsi (canlıda giriş, siyahı və profil işləyir; hesab açmaq və dəyişmək Functions tələb edir, Blaze yoxdur)
-- [ ] **Növbəti: yeni istiqamət (Area Ticket, hər şirkət üçün).** Suallar və plan: `docs/PLAN.md`, davam promptu: `docs/NEXT_CHAT.md`
-- [x] GitHub: **açıq** repo `revanislamov/logi-ticket`, APK Releases bölməsindədir
+- [x] Area Ticket 1.0.0: tətbiq, admin paneli, server, qaydalar, üç dil, logo
+- [x] Vercel (`revan1`, Hobby): https://area-ticket.vercel.app və https://area-ticket-admin.vercel.app
+- [x] Release APK: `~/Desktop/area-ticket-1.0.0.apk`
+- [x] **Canlıdır (2026-12-25):** qaydalar, indekslər, Firebase açarı Vercel-də (Secret), admin hesabı və Logi Group nümunəsi. Giriş və hər iki API yoxlanıb
+- [x] `az.areaticket.app` Firebase-də qeydiyyatdadır. Real telefonda push bildirişi hələ yoxlanmayıb
+- [x] Köhnə 0.1.0 APK, GitHub buraxılışı, köhnə 6 hesab və sənədləri silinib
+- [x] Vercel MCP qoşulub (`area-ticket`, `area-ticket-admin`)
+- [x] GitHub: `revanislamov/logi-ticket`, istifadəçinin qərarı ilə **açıqdır**. Parol və açar heç vaxt commit olunmur
+- [ ] Vercel Hobby planı kommersiya üçün deyil, müştəri gələndə Pro lazımdır
 
-Region ölçmə ilə seçilib (istifadəçinin internetindən, median): Frankfurt 67 ms, Varşava 76, Tel-Əviv 125, Dammam 164, Doha 174. Functions da `europe-west3`-də olmalıdır.
-Köhnə `az.logigroup.logi_ticket` Android app-ı Firebase-də qalıb, istifadə olunmur.
+## Canlını yenidən qurmaq (yalnız razılıqla)
+Bir dəfə edilib. Açar dəyişəndə və ya yeni kompüterdə təkrar lazım olur.
+1. Firebase Console → Project settings → Service accounts → Generate new private key. Fayl `~/Downloads`-da qalsın, çata və git-ə düşməsin
+2. Canlı parollar `.env.live`-dadır (yaradılıb, git-ə düşmür)
+3. `scripts/go-live.sh ~/Downloads/<açar>.json`: qaydalar və indekslər, açar Vercel-ə, admin və Logi Group nümunəsi, yenidən deploy
+
+Skript heç nə silmir. Firebase CLI-də `firebase use live` işlətmə: standart layihə `demo-logi-ticket` qalmalıdır, canlı üçün `--project live` yaz.
+
+Region ölçmə ilə seçilib (istifadəçinin internetindən, median): Frankfurt 67 ms, Varşava 76, Tel-Əviv 125, Dammam 164, Doha 174. Vercel funksiyaları da Frankfurtdadır (`fra1`).
+Köhnə `az.logigroup.*` Android app-ları Firebase-də qalıb.
 
 ## Alətlərin yeri
 | Alət | Yer |
@@ -47,41 +52,36 @@ flutter doctor -v
 
 ## Gündəlik iş
 ```
-scripts/emulators.sh       # UI: http://127.0.0.1:4000
-flutter run -d chrome
+scripts/emulators.sh       # Firebase emulyatorları, UI: http://127.0.0.1:4000
+scripts/api.sh             # yerli API, port 3737 (3000 başqa layihənindir)
+scripts/seed.sh            # admin və Logi Group nümunəsi
+flutter run -d chrome                          # tətbiq
+flutter run -d chrome -t lib/main_admin.dart   # admin paneli
 ```
 Real telefon (USB debugging açıq):
 ```
-for p in 9099 5001 8080 9199; do adb reverse tcp:$p tcp:$p; done
+for p in 9099 8080 3737; do adb reverse tcp:$p tcp:$p; done
 flutter run --dart-define=EMULATOR_HOST=127.0.0.1
-scrcpy
 ```
+`emulator-data/` köhnə quruluşdadır. Qarışsa, qovluğu başqa yerə köçür və `seed.sh`-i təkrar işlət.
 
 ## Hesablar və testlər
-Parollar `.env.local`-dadır (git-ə düşmür, nümunə: `.env.example`).
+Parollar `.env.local`-dadır (nümunə: `.env.example`). Hesablar: `admin` (panel); `mudir.logi`, `itlead.logi`, `bastexnik.logi`, `it.logi`, `texnik.logi`, `satis.logi`.
 ```
-scripts/seed.sh            # müdir + hər rol üçün bir işçi, emulators.sh açıq olmalıdır
 flutter test               # vahid və widget testləri
-scripts/test-backend.sh    # funksiyalar və qaydalar, emulators.sh bağlı olmalıdır
-scripts/test-e2e.sh        # Android-də tam axın: emulators.sh, seed.sh və logi_pixel lazımdır
+scripts/test-backend.sh    # server və qaydalar, emulators.sh bağlı olmalıdır
+scripts/test-e2e.sh        # Android-də tam axın: emulators.sh, api.sh, seed.sh və logi_pixel lazımdır
 ```
-Test hesabları: `admin@`, `itlead@`, `bastexnik@`, `it@`, `texnik@`, `satis@logi.az`.
-- Hesabı yalnız `createUser`, `updateUser`, `setUserPassword` funksiyaları yazır, client `users`-ə yaza bilmir
-- Dizayn nümunəsi `/showcase` ünvanındadır, release-də yoxdur
-- Emulyatorun saxta `apiKey`-i "A" + 38 simvol olmalıdır. Başqa formatda Android funksiyanı serverə göndərmir
-- `test-e2e.sh` hər dəfə emulyatorda bir `e2e<vaxt>@logi.az` hesabı yaradır
+- Pəncərəsiz Android emulyatoru çökürsə: `emulator -avd logi_pixel -no-window -gpu swiftshader_indirect`
+- Emulyatorun saxta `apiKey`-i "A" + 38 simvol olmalıdır
 
-Canlıda eyni 6 hesab var (e-poçt/parol girişi açıqdır). Qalan işlər: Functions üçün Blaze (istifadəçi razılığı ilə), konsolda Authentication → Settings → User actions → "Enable create" söndürmək, müdir üçün yeni parol, qaydaların yenidən yoxlanması.
-
-Telefon üçün APK (canlıya qoşulur):
+## Yığmaq və deploy
 ```
-scripts/build-apk.sh
+scripts/build-apk.sh                 # telefon üçün APK, canlıya qoşulur
+scripts/deploy-web.sh app|admin      # Vercel, yalnız razılıqla
 ```
-Hələlik bu kompüterin debug açarı ilə imzalanır. Play Store və ya başqa kompüter üçün ayrıca keystore lazımdır.
-
-## Firestore sınağı
-`flutter run -t tool/firestore_smoke.dart` emulyatora yazıb oxuyur. Qaydalar bağlı olduğu üçün `permission-denied` düzgün nəticədir.
-Yazını yoxlamaq üçün `firebase/firestore.rules`-a müvəqqəti `match /_smoke/{id} { allow read, write: if true; }` əlavə et, sonra sil.
+- APK hələlik bu kompüterin debug açarı ilə imzalanır. Play Store üçün ayrıca keystore lazımdır
+- `server/package.json`-da `jose` 5-ə bağlanıb: 6 yalnız ESM-dir və Vercel-də funksiya açılmır. `server/test/vercel.test.js` bunu yoxlayır
 
 ## Claude pluginləri
 Yalnız bu layihədə (`.claude/`, git-ə düşmür): `taste-skill`, `hallmark`, `emil`, `huashu-design`, `logo-design`, `impeccable`, `ecc` (yüngül rejim: `ECC_HOOK_PROFILE=minimal`), həmçinin `.claude/skills`-də MengTo (ui, illustration, web-design) və Google Stitch skill-ləri. Stitch API açarı istəyir. Open Design qurulmayıb: ayrıca proqram tələb edir.

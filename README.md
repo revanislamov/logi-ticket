@@ -1,12 +1,12 @@
-# Logi Ticket
+# Area Ticket
 
-Logi Group üçün daxili tapşırıq tətbiqi (Android + web). Flutter + Firebase.
+Texniki xidmət şirkətləri üçün tapşırıq tətbiqi (Android + web) və admin paneli. Flutter, Firebase, Vercel.
 
 ```
-scripts/emulators.sh            # Firebase emulyatorları, UI: http://127.0.0.1:4000
-scripts/seed.sh                 # test hesabları (.env.local lazımdır)
-flutter run -d chrome           # web
-flutter emulators --launch logi_pixel && flutter run -d emulator-5554
+scripts/emulators.sh      # Firebase emulyatorları
+scripts/api.sh            # yerli API
+scripts/seed.sh           # nümunə şirkəti (.env.local lazımdır)
+flutter run -d chrome     # tətbiq; admin paneli: -t lib/main_admin.dart
 ```
 
-Quraşdırma: [docs/SETUP.md](docs/SETUP.md). Dizayn: [docs/DESIGN.md](docs/DESIGN.md). Qaydalar: [AGENTS.md](AGENTS.md).
+Quraşdırma və vəziyyət: [docs/SETUP.md](docs/SETUP.md). Plan: [docs/PLAN.md](docs/PLAN.md). Dizayn: [docs/DESIGN.md](docs/DESIGN.md). Qaydalar: [AGENTS.md](AGENTS.md).

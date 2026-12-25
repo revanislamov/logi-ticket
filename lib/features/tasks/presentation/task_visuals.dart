@@ -1,9 +1,7 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/logi_theme.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../domain/task_category.dart';
 import '../domain/task_status.dart';
 
 extension TaskStatusVisuals on TaskStatus {
@@ -24,77 +22,69 @@ extension TaskStatusVisuals on TaskStatus {
   };
 }
 
-extension TaskCategoryVisuals on TaskCategory {
-  String get asset => switch (this) {
-    TaskCategory.fireSystem => 'assets/icons/fire_system.svg',
-    TaskCategory.camera => 'assets/icons/camera.svg',
-    TaskCategory.cable => 'assets/icons/cable.svg',
-    TaskCategory.server => 'assets/icons/server.svg',
-    TaskCategory.network => 'assets/icons/network.svg',
-    TaskCategory.checkup => 'assets/icons/checkup.svg',
-  };
-
-  String label(AppLocalizations l) => switch (this) {
-    TaskCategory.fireSystem => l.categoryFire,
-    TaskCategory.camera => l.categoryCamera,
-    TaskCategory.cable => l.categoryCable,
-    TaskCategory.server => l.categoryServer,
-    TaskCategory.network => l.categoryNetwork,
-    TaskCategory.checkup => l.categoryCheckup,
-  };
-}
-
-/// Xüsusi SVG ikon, rəngi theme-dən gəlir.
-class CategoryIcon extends StatelessWidget {
-  const CategoryIcon(this.category, {super.key, this.size = 28, this.color});
-
-  final TaskCategory category;
-  final double size;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    category.asset,
-    width: size,
-    height: size,
-    colorFilter: ColorFilter.mode(color ?? context.logi.ink, BlendMode.srcIn),
-    semanticsLabel: category.label(AppLocalizations.of(context)),
-  );
-}
-
 /// Status həmişə rəng, ikon və mətnlə birlikdə göstərilir.
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.status, {super.key, this.inverted = false});
+  const StatusBadge(this.status, {super.key});
 
   final TaskStatus status;
 
-  /// Status rəngli kartın üstündə olanda rənglər tərsinə çevrilir.
-  final bool inverted;
-
   @override
   Widget build(BuildContext context) {
-    final tone = context.logi.tone(status);
-    final background = inverted ? tone.onContainer : tone.container;
-    final foreground = inverted ? tone.container : tone.onContainer;
+    final tone = context.colors.tone(status);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: background,
+        color: tone.container,
         shape: const StadiumBorder(),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+        padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
-            Icon(status.icon, size: 20, color: foreground),
+            Icon(status.icon, size: 18, color: tone.onContainer),
             Text(
               status.label(AppLocalizations.of(context)),
-              style: context.text.labelMedium!.copyWith(color: foreground),
+              style: context.text.labelMedium!.copyWith(
+                color: tone.onContainer,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Kiçik ikon və mətn: ünvan, müştəri, vaxt.
+class IconLine extends StatelessWidget {
+  const IconLine(this.icon, this.text, {this.color, this.maxLines, super.key});
+
+  final IconData icon;
+  final String text;
+  final Color? color;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = color ?? context.colors.inkMuted;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 18, color: tint),
+        ),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+            style: context.text.bodyMedium!.copyWith(color: tint),
+          ),
+        ),
+      ],
     );
   }
 }

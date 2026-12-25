@@ -61,7 +61,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCdW5aWAPpAST5XMF6jN0TvF98VgCCiY74',
-    appId: '1:1082300940705:android:1d1535ba61d5d64736cbe0',
+    appId: '1:1082300940705:android:7dc403225db7c0af36cbe0',
     messagingSenderId: '1082300940705',
     projectId: 'logi-ticket-az-a272f',
     storageBucket: 'logi-ticket-az-a272f.firebasestorage.app',

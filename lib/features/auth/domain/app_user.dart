@@ -1,42 +1,66 @@
 import 'package:flutter/foundation.dart';
 
-import 'user_role.dart';
+import '../../company/domain/company.dart';
 
 @immutable
 class AppUser {
   const AppUser({
     required this.uid,
+    required this.companyId,
     required this.name,
-    required this.email,
-    required this.role,
+    required this.username,
+    required this.roleId,
+    required this.level,
     required this.active,
+    this.groupId,
+    this.canCreate = false,
+    this.createOverride,
   });
 
-  /// Tanınmayan və ya natamam sənəd üçün `null` qaytarır.
+  /// Natamam və ya tanınmayan sənəd üçün `null` qaytarır.
   static AppUser? fromMap(String uid, Map<String, dynamic>? data) =>
       switch (data) {
         {
+          'companyId': final String companyId,
           'name': final String name,
-          'email': final String email,
-          'role': final String role,
+          'username': final String username,
+          'roleId': final String roleId,
+          'level': final String level,
           'active': final bool active,
         }
-            when UserRole.values.any((r) => r.name == role) =>
+            when AccessLevel.values.any((l) => l.name == level) =>
           AppUser(
             uid: uid,
+            companyId: companyId,
             name: name,
-            email: email,
-            role: UserRole.values.byName(role),
+            username: username,
+            roleId: roleId,
+            level: AccessLevel.values.byName(level),
             active: active,
+            groupId: data['groupId'] as String?,
+            canCreate: data['canCreate'] == true,
+            createOverride: data['createOverride'] as bool?,
           ),
         _ => null,
       };
 
   final String uid;
+  final String companyId;
   final String name;
-  final String email;
-  final UserRole role;
+
+  /// Giriş adı, şirkət kodu ilə birlikdə: `elvin.logi`.
+  final String username;
+  final String roleId;
+  final AccessLevel level;
+  final String? groupId;
+
+  /// Son nəticə: roldan və ya işçiyə ayrıca verilmiş icazədən.
+  final bool canCreate;
+
+  /// İşçiyə ayrıca verilmiş icazə, `null` olanda rolunki keçir.
+  final bool? createOverride;
   final bool active;
 
-  bool get isDirector => role == UserRole.director;
+  bool get isManager => level == AccessLevel.manager;
+  bool get seesReports => isManager || level == AccessLevel.lead;
 }
