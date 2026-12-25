@@ -52,6 +52,24 @@ void main() {
     expect(find.text('Hesab açıldı: gunel.logi'), findsOneWidget);
   });
 
+  testWidgets('işçinin formasında yeni rol yaradılır və seçilir', (
+    tester,
+  ) async {
+    final f = manager();
+    await pumpApp(tester, f, location: '/users/uid-worker');
+    await tapVisible(tester, find.text('Rol əlavə et'));
+    await tester.enterText(field('Rolun adı'), 'Elektrik');
+    await tapVisible(tester, find.text('Oldu'));
+    expect(f.companies.calls, ['save logi Logi Group Kamera 5']);
+    final chip = find.widgetWithText(ChoiceChip, 'Elektrik');
+    expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+    await tapVisible(tester, find.text('Yadda saxla'));
+    expect(
+      f.users.calls.single,
+      matches(RegExp(r'^update uid-worker İşçi worker [0-9a-f]{8}/-/- true$')),
+    );
+  });
+
   testWidgets('tutulmuş adda forma itmir', (tester) async {
     final f = manager()..users.failure = AppFailure.usernameTaken;
     await pumpApp(tester, f, location: '/users/new');
@@ -70,10 +88,33 @@ void main() {
     await tapVisible(tester, find.text('Yadda saxla'));
     expect(f.users.calls, ['update uid-worker İşçi worker worker/-/- false']);
     f.users.calls.clear();
+    // Aşağıdakı "Yadda saxlanıldı" yazısı düyməni örtməsin.
+    await tester.pumpAndSettle(const Duration(seconds: 5));
     await tapVisible(tester, find.text('İşçi worker'));
     await tester.enterText(field('Yeni parol'), 'yeni-parol-1');
     await tapVisible(tester, find.text('Yadda saxla'));
     expect(f.users.calls.last, 'password uid-worker yeni-parol-1');
+  });
+
+  testWidgets('parol istəyən işçi yuxarıda görünür, sorğu bağlanır', (
+    tester,
+  ) async {
+    final f = Fakes(
+      FakeAuth(signedIn(AccessLevel.manager)),
+      users: FakeUsers([
+        person(AccessLevel.manager),
+        person(AccessLevel.worker, resetAskedAt: DateTime(2026, 12, 1)),
+      ]),
+    );
+    await pumpApp(tester, f, location: '/users');
+    expect(find.text('Parol istəyir'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('İşçi worker')).dy,
+      lessThan(tester.getTopLeft(find.text('İşçi manager')).dy),
+    );
+    await tapVisible(tester, find.text('İşçi worker'));
+    await tapVisible(tester, find.text('Sorğunu bağla'));
+    expect(f.users.calls, ['dismiss logi uid-worker']);
   });
 
   testWidgets('rəhbər öz rolunu və hesabını dəyişə bilmir', (tester) async {
@@ -89,7 +130,7 @@ void main() {
     await tester.enterText(field('Ad'), 'Lift');
     await tapVisible(tester, find.text('Oldu'));
     await tapVisible(tester, find.text('Yadda saxla'));
-    expect(f.companies.calls, ['save logi Logi Group Kamera,Lift']);
+    expect(f.companies.calls, ['save logi Logi Group Kamera,Lift 4']);
   });
 
   testWidgets('hesabat rəqəmləri göstərir', (tester) async {
@@ -117,6 +158,23 @@ void main() {
       await tester.enterText(field('İlk parol'), 'parol-2026');
       await tapVisible(tester, find.text('Şirkəti yarat'));
       expect(f.companies.calls, ['create lift rauf']);
+    });
+
+    testWidgets('parolunu unudan rəhbər ilk səhifədədir', (tester) async {
+      final f = Fakes(
+        FakeAuth(),
+        users: FakeUsers([
+          person(AccessLevel.manager, resetAskedAt: DateTime(2026, 12, 1)),
+          person(AccessLevel.worker, resetAskedAt: DateTime(2026, 12, 1)),
+        ]),
+      );
+      await pumpApp(tester, f, app: const AdminApp());
+      expect(find.text('Parol sorğuları'), findsOneWidget);
+      expect(find.text('İşçi worker'), findsNothing);
+      await tapVisible(tester, find.text('İşçi manager'));
+      await tester.enterText(field('Yeni parol'), 'yeni-parol-1');
+      await tapVisible(tester, find.text('Yadda saxla'));
+      expect(f.users.calls.last, 'password uid-manager yeni-parol-1');
     });
 
     testWidgets('dayandırmaq təsdiq istəyir', (tester) async {

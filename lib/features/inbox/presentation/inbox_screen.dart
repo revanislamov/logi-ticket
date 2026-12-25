@@ -8,6 +8,7 @@ import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_frame.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../chats/domain/chat.dart';
 import '../data/inbox_repository.dart';
 import '../domain/notice_item.dart';
 
@@ -79,11 +80,16 @@ class _NoticeTile extends StatelessWidget {
               spacing: 4,
               children: [
                 Text(
-                  noticeLabel(l, notice.kind),
+                  notice.chatId == generalChatId
+                      ? l.chatGeneral
+                      : notice.isMessage && notice.taskId != null
+                      ? l.chatTask
+                      : noticeLabel(l, notice.kind),
                   style: context.text.titleMedium,
                 ),
                 Text(
-                  '${notice.actorName}: ${notice.text}',
+                  '${notice.actorName}: '
+                  '${notice.text.isEmpty ? l.messageDeleted : notice.text}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodyMedium!.copyWith(color: c.inkMuted),

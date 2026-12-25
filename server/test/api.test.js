@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { after, before, describe, test } = require("node:test");
 const { PASSWORD, PNG, auth, db, makeAdmin, startApi, token } = require("./support");
 
+const HERE = { lat: 40.4, lng: 49.8, accuracy: 12.6 };
 const people = {};
 let api, admin;
 const app = (who, action, data) => api.call("app", people[who].token, action, data);
@@ -99,9 +100,8 @@ describe("tapşırıq", () => {
     });
     assert.equal((await inbox("usta")).find((n) => n.taskId === id).kind, "assigned");
     assert.equal((await app("usta", "setStatus", { id, status: "done" })).status, 409);
-    for (const status of ["onWay", "inProgress"]) {
-      assert.equal((await app("usta", "setStatus", { id, status })).status, 200);
-    }
+    assert.equal((await app("usta", "setStatus", { id, status: "onWay" })).status, 200);
+    assert.equal((await app("usta", "setStatus", { id, status: "inProgress", location: HERE })).status, 200);
     const end = await app("usta", "setStatus", { id, status: "done", note: "Dəyişdim", photos: [PNG] });
     assert.equal(end.status, 200);
     const t = await task(id);
@@ -116,9 +116,29 @@ describe("tapşırıq", () => {
     assert.deepEqual([(await task(id)).status, (await task(id)).doneAt], ["fresh", null]);
   });
 
+  test("başlamaq üçün şəkil və ya yer lazımdır", async () => {
+    const id = await create("boss", { assigneeIds: [people.usta.uid] });
+    const go = (data) => app("usta", "setStatus", { id, status: "inProgress", ...data });
+    assert.equal((await go({})).field, "arrival");
+    for (const location of [
+      { lat: 91, lng: 0, accuracy: 1 }, { lat: "40", lng: 49, accuracy: 1 }, { lat: 40, lng: 49 },
+      { ...HERE, name: "x" }, [40, 49], "40,49",
+    ]) assert.equal((await go({ location })).field, "location", JSON.stringify(location));
+    assert.equal((await app("usta", "setStatus", { id, status: "onWay", location: HERE })).field, "location");
+    assert.equal((await go({ photos: [PNG] })).status, 200);
+    // Bitməyən işə qayıdanda təkrar təsdiq istənmir.
+    await app("usta", "setStatus", { id, status: "blocked", note: "Detal yoxdur" });
+    assert.equal((await go({})).status, 200);
+
+    const other = await create("boss", { assigneeIds: [people.usta.uid] });
+    assert.equal((await app("usta", "setStatus", { id: other, status: "inProgress", location: HERE })).status, 200);
+    const events = await db.collection(`companies/abc/tasks/${other}/events`).where("type", "==", "inProgress").get();
+    assert.deepEqual(events.docs[0].get("location"), { lat: 40.4, lng: 49.8, accuracy: 13 });
+  });
+
   test("bitmədi: səbəb məcburidir, yenidən təyin edəndə təzələnir", async () => {
     const id = await create("boss", { assigneeIds: [people.usta.uid] });
-    await app("usta", "setStatus", { id, status: "inProgress" });
+    await app("usta", "setStatus", { id, status: "inProgress", location: HERE });
     assert.equal((await app("usta", "setStatus", { id, status: "blocked" })).field, "note");
     await app("usta", "setStatus", { id, status: "blocked", note: "Detal yoxdur" });
     assert.equal((await inbox("boss")).find((n) => n.taskId === id).kind, "blocked");
@@ -218,6 +238,12 @@ describe("işçi və şirkət ayarları", () => {
     });
     const boss = await token("boss.stop");
     assert.equal((await api.call("admin", admin, "saveLogo", { companyId: "stop", logo: PNG })).status, 200);
+    const asset = async (id) => (await db.doc(`companies/stop/assets/${id}`).get()).exists;
+    assert.deepEqual([await asset("logo"), await asset("logoSource")], [true, false]);
+    await api.call("admin", admin, "saveLogo", { companyId: "stop", logo: PNG, source: PNG });
+    assert.equal(await asset("logoSource"), true);
+    await api.call("admin", admin, "saveLogo", { companyId: "stop" });
+    assert.deepEqual([await asset("logo"), await asset("logoSource")], [false, false]);
     const user = await api.call("admin", admin, "createUser", {
       companyId: "stop", name: "Usta", username: "usta", password: PASSWORD, roleId: "worker",
     });
@@ -234,6 +260,40 @@ describe("işçi və şirkət ayarları", () => {
       (await app("boss", "setPassword", { uid: people.unutqan.uid, password: "tam-yeni-parol" })).status, 200);
     assert.equal(await token("unutqan.abc"), undefined);
   });
+  test("parolu unudan girişsiz sorğu qoyur, yeni parol sorğunu bağlayır", async () => {
+    const asked = async (who) => (await db.doc(`users/${people[who].uid}`).get()).get("resetAskedAt");
+    const ask = (username) => api.call("app", "", "requestPasswordReset", { username });
+    const who = "itiren";
+    await hire(who, "worker");
+    // Olan və olmayan hesaba cavab eynidir.
+    assert.deepEqual(await ask("ITIREN.abc"), await ask("yoxdur.abc"));
+    const first = await asked(who);
+    assert.ok(first);
+    await ask("itiren.abc");
+    assert.deepEqual(await asked(who), first);
+    // Sorğu parolu dəyişmir.
+    assert.ok(await token("itiren.abc"));
+
+    const uid = people[who].uid;
+    assert.equal((await app(who, "dismissReset", { uid })).status, 403);
+    assert.equal((await app("rival", "dismissReset", { uid })).status, 404);
+    assert.equal((await app("boss", "dismissReset", { uid })).status, 200);
+    assert.equal(await asked(who), undefined);
+
+    await ask("itiren.abc");
+    assert.equal((await app("boss", "setPassword", { uid, password: "tam-yeni-parol" })).status, 200);
+    assert.equal(await asked(who), undefined);
+
+    // Rəhbərin parolunu platforma admini təzələyir.
+    await ask("boss.xyz");
+    assert.ok(await asked("rival"));
+    assert.equal((await api.call("admin", admin, "setPassword", {
+      companyId: "xyz", uid: people.rival.uid, password: PASSWORD,
+    })).status, 200);
+    assert.equal(await asked("rival"), undefined);
+    assert.equal((await ask("a b")).status, 400);
+    assert.equal((await api.call("app", "", "setPassword", { uid, password: PASSWORD })).status, 401);
+  });
 });
 
 describe("mesajlaşma", () => {
@@ -249,6 +309,67 @@ describe("mesajlaşma", () => {
     assert.equal((await app("usta", "sendMessage", { chatId: id, text: "Gəldim" })).status, 200);
     assert.equal((await app("kamera", "sendMessage", { chatId: id, text: "x" })).status, 404);
   });
+  test("hamıdan silinən mesajın yalnız izi qalır", async () => {
+    const chatId = dm("usta2", "satis");
+    const chat = db.doc(`companies/abc/chats/${chatId}`);
+    const notice = async () => (await inbox("satis")).find((n) => n.chatId === chatId);
+    const read = async (id) => (await chat.collection("messages").doc(id).get()).data();
+    const remove = (who, messageIds, forAll) => app(who, "deleteMessages", { chatId, messageIds, forAll });
+    await app("usta2", "sendMessage", { chatId, text: "Birinci" });
+    await app("usta2", "sendMessage", { chatId, photo: PNG });
+    await app("usta2", "sendMessage", { chatId, text: "Səhv mesaj" });
+    const [first, photo, wrong] = (await chat.collection("messages").orderBy("at").get()).docs.map((d) => d.id);
+    // Rəhbər ikilik söhbəti görmür, qarşı tərəf yad mesajı hamıdan silmir.
+    assert.equal((await remove("boss", [wrong], true)).status, 404);
+    assert.equal((await remove("satis", [wrong], true)).status, 403);
+    assert.equal((await remove("usta2", ["yoxdur"], true)).status, 404);
+    assert.equal((await remove("usta2", [], true)).status, 400);
+    assert.equal((await remove("usta2", [wrong])).status, 400);
+
+    assert.equal((await remove("usta2", [photo, wrong], true)).status, 200);
+    for (const id of [photo, wrong]) {
+      const { text, photo: image, deletedBy, by } = await read(id);
+      assert.deepEqual([text, image, deletedBy, by], ["", null, people.usta2.uid, people.usta2.uid]);
+    }
+    assert.equal((await read(first)).text, "Birinci");
+    assert.deepEqual([(await chat.get()).get("lastText"), (await chat.get()).get("lastDeleted")], ["", true]);
+    // Üç oxunmamış mesajdan sonuncusu silindi.
+    assert.deepEqual([(await notice()).text, (await notice()).unread], ["", 2]);
+
+    await app("satis", "sendMessage", { chatId, text: "Cavab" });
+    assert.equal((await chat.get()).get("lastDeleted"), undefined);
+  });
+  test("özündən silinən mesaj başqalarında qalır", async () => {
+    const chatId = dm("usta2", "satis");
+    const chat = db.doc(`companies/abc/chats/${chatId}`);
+    const [last] = (await chat.collection("messages").orderBy("at", "desc").limit(1).get()).docs;
+    const data = { chatId, messageIds: [last.id], forAll: false };
+    assert.equal((await app("kamera", "deleteMessages", data)).status, 404);
+    assert.equal((await app("usta2", "deleteMessages", data)).status, 200);
+    const after = await last.ref.get();
+    assert.deepEqual([after.get("text"), after.get("hiddenFor")], ["Cavab", [people.usta2.uid]]);
+    assert.deepEqual((await chat.get()).get("lastHiddenFor"), [people.usta2.uid]);
+    assert.equal((await inbox("usta2")).find((n) => n.chatId === chatId).text, "");
+  });
+  test("ümumi söhbətdə yad mesajı hamıdan yalnız rəhbər silir", async () => {
+    await app("usta", "sendMessage", { chatId: "general", text: "Silinəcək" });
+    const [doc] = (await db.collection("companies/abc/chats/general/messages")
+      .where("text", "==", "Silinəcək").get()).docs;
+    const data = { chatId: "general", messageIds: [doc.id], forAll: true };
+    assert.equal((await app("lead", "deleteMessages", data)).status, 403);
+    assert.equal((await app("boss", "deleteMessages", data)).status, 200);
+    assert.equal((await doc.ref.get()).get("deletedBy"), people.boss.uid);
+    // Köhnə mesajı silmək eyni mətnli yeni bildirişi pozmur.
+    await app("usta", "sendMessage", { chatId: "general", text: "Bəli" });
+    const [old] = (await db.collection("companies/abc/chats/general/messages")
+      .where("text", "==", "Bəli").get()).docs;
+    await app("lead", "sendMessage", { chatId: "general", text: "Bəli" });
+    assert.equal(
+      (await app("usta", "deleteMessages", { ...data, messageIds: [old.id] })).status, 200);
+    assert.equal((await inbox("kamera")).find((n) => n.chatId === "general").text, "Bəli");
+    // İkinci dəfə silmək izi dəyişmir.
+    assert.equal((await app("boss", "deleteMessages", data)).status, 200);
+  });
   test("yad söhbətə, başqa şirkətə və boş mesaja icazə yoxdur", async () => {
     assert.equal((await app("kamera", "sendMessage", { chatId: dm("usta", "satis"), text: "x" })).status, 404);
     assert.equal((await app("usta", "sendMessage", { chatId: dm("usta", "rival"), text: "x" })).status, 404);
@@ -259,7 +380,7 @@ describe("mesajlaşma", () => {
 test("aylıq hesabat", async () => {
   const month = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 7);
   const { id } = await app("boss", "createTask", { text: "Hesabat", assigneeIds: [people.usta2.uid] });
-  await app("usta2", "setStatus", { id, status: "inProgress" });
+  await app("usta2", "setStatus", { id, status: "inProgress", location: HERE });
   await app("usta2", "setStatus", { id, status: "done" });
   const all = await app("boss", "monthlyReport", { month });
   assert.equal(all.status, 200);

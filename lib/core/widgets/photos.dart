@@ -15,7 +15,7 @@ abstract interface class PhotoPicker {
   /// Seçilməsə boş siyahı. Şəkil göndərilməzdən əvvəl kiçildilir.
   Future<List<Uint8List>> pick({required bool camera, required int limit});
 
-  /// Şirkət loqosu: kiçik ölçüdə, şəffaf fon saxlanır.
+  /// Şirkət loqosu, yerləşdirmək üçün. Şəffaf fon saxlanır.
   Future<Uint8List?> pickLogo();
 }
 
@@ -62,8 +62,8 @@ class DevicePhotoPicker implements PhotoPicker {
   Future<Uint8List?> pickLogo() async {
     final file = await _picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 256,
-      maxHeight: 256,
+      maxWidth: 1024,
+      maxHeight: 1024,
     );
     return file?.readAsBytes();
   }
@@ -130,6 +130,7 @@ class _PhotoFieldState extends ConsumerState<PhotoField> {
                         icon: const Icon(Icons.close, size: 20),
                         style: IconButton.styleFrom(
                           minimumSize: const Size.square(48),
+                          backgroundColor: context.colors.sheet,
                         ),
                         onPressed: () =>
                             widget.onChanged([...widget.photos]..removeAt(i)),
@@ -235,6 +236,9 @@ class _FullPhoto extends StatelessWidget {
             right: 16,
             child: IconButton(
               tooltip: AppLocalizations.of(context).close,
+              style: IconButton.styleFrom(
+                backgroundColor: context.colors.sheet,
+              ),
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.of(context).pop(),
             ),

@@ -7,8 +7,10 @@ import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/ticket_shape.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../inbox/data/inbox_repository.dart';
 import '../../users/data/users_repository.dart';
 import '../domain/task.dart';
+import '../domain/task_status.dart';
 import 'task_visuals.dart';
 
 /// İşi kim görür: işçilərin adı, qrupun adı və ya "təyin edilməyib".
@@ -22,6 +24,11 @@ String teamLabel(WidgetRef ref, AppLocalizations l, Task task) {
   return group == null ? l.taskUnassigned : l.taskWholeGroup(group);
 }
 
+/// İşi yalnız özü görən işçiyə öz adını yazmağa ehtiyac yoxdur.
+bool onlyMine(WidgetRef ref, Task task) =>
+    task.assigneeIds.length == 1 &&
+    task.assigneeIds.first == ref.watch(currentUserProvider)?.uid;
+
 class TaskCard extends ConsumerWidget {
   const TaskCard(this.task, {super.key});
 
@@ -32,6 +39,9 @@ class TaskCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final c = context.colors;
     final late = task.isLate(DateTime.now());
+    final unread = ref.watch(
+      unreadChatsProvider.select((chats) => chats[task.id] ?? 0),
+    );
     final place = [
       task.customerName,
       task.address,
@@ -51,9 +61,24 @@ class TaskCard extends ConsumerWidget {
                       : '№${task.number}  ${task.jobType}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.text.labelMedium!.copyWith(color: c.inkMuted),
+                  style: context.text.labelSmall!.copyWith(color: c.inkMuted),
                 ),
               ),
+              if (unread > 0)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Badge.count(
+                    count: unread,
+                    backgroundColor: c.accent,
+                    textColor: c.onAccent,
+                    child: Icon(
+                      Icons.chat_bubble_outline,
+                      size: 20,
+                      color: c.inkMuted,
+                      semanticLabel: l.noticeMessage,
+                    ),
+                  ),
+                ),
               if (task.urgent && task.isOpen)
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -72,13 +97,21 @@ class TaskCard extends ConsumerWidget {
           ),
           Text(
             task.text,
-            maxLines: 3,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: context.text.titleLarge,
+            style: context.text.titleSmall,
           ),
           if (place.isNotEmpty)
-            IconLine(Icons.place_outlined, place, maxLines: 2),
-          IconLine(Icons.person_outline, teamLabel(ref, l, task), maxLines: 1),
+            IconLine(Icons.place_outlined, place, maxLines: 1),
+          // Rəhbər səbəbi tapşırığı açmadan görür.
+          if (task.status == TaskStatus.blocked && task.lastNote.isNotEmpty)
+            IconLine(task.status.icon, task.lastNote, maxLines: 2),
+          if (!onlyMine(ref, task))
+            IconLine(
+              Icons.person_outline,
+              teamLabel(ref, l, task),
+              maxLines: 1,
+            ),
         ],
       ),
       stub: Row(

@@ -19,7 +19,12 @@ abstract interface class CompanyRepository {
     required List<NamedItem> groups,
     required List<NamedItem> jobTypes,
   });
-  Future<void> saveLogo(String id, Uint8List? logo);
+
+  /// Yerləşdirilməmiş şəkil, "Yerini düzəlt" üçün.
+  Future<Uint8List?> logoSource(String id);
+
+  /// `logo` boşdursa, silinir. `source` seçilən şəklin özüdür.
+  Future<void> saveLogo(String id, Uint8List? logo, {Uint8List? source});
 
   // Yalnız admin panelində.
   Future<String> create({
@@ -98,10 +103,22 @@ class FirebaseCompanyRepository implements CompanyRepository {
   });
 
   @override
-  Future<void> saveLogo(String id, Uint8List? logo) => _api.call('saveLogo', {
-    'companyId': id,
-    'logo': logo == null ? null : base64Encode(logo),
-  });
+  Future<Uint8List?> logoSource(String id) async {
+    final doc = await _companies
+        .doc(id)
+        .collection('assets')
+        .doc('logoSource')
+        .get();
+    return (doc.data()?['data'] as Blob?)?.bytes;
+  }
+
+  @override
+  Future<void> saveLogo(String id, Uint8List? logo, {Uint8List? source}) =>
+      _api.call('saveLogo', {
+        'companyId': id,
+        'logo': logo == null ? null : base64Encode(logo),
+        'source': source == null ? null : base64Encode(source),
+      });
 
   @override
   Future<String> create({

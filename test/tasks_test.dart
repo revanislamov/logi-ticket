@@ -1,7 +1,9 @@
 import 'package:area_ticket/core/errors/app_failure.dart';
+import 'package:area_ticket/features/chats/domain/chat.dart';
 import 'package:area_ticket/features/company/domain/company.dart';
 import 'package:area_ticket/features/inbox/domain/notice_item.dart';
 import 'package:area_ticket/features/tasks/domain/task_status.dart';
+import 'package:area_ticket/features/tasks/presentation/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +29,33 @@ void main() {
     await tapVisible(tester, find.text('Bitir və göndər'));
     expect(f.tasks.calls, ['t1 done Dəyişdim']);
     expect(find.text('Bitir və göndər'), findsNothing);
+  });
+
+  testWidgets('başlamaq üçün şəkil və ya yer lazımdır', (tester) async {
+    final f = as(AccessLevel.worker, TaskStatus.onWay);
+    await pumpApp(tester, f, location: '/tasks/t1');
+    final start = find.widgetWithText(FilledButton, 'Başladım');
+    await tapVisible(tester, start);
+    await tapVisible(tester, start.last);
+    expect(find.textContaining('şəkil və ya yer əlavə et'), findsOneWidget);
+    expect(f.tasks.calls, isEmpty);
+
+    f.location.failure = AppFailure.locationDenied;
+    await tapVisible(tester, find.text('Yerimi göndər'));
+    expect(find.textContaining('Yer icazəsi verilməyib'), findsOneWidget);
+    f.location.failure = null;
+    await tapVisible(tester, find.text('Yerimi göndər'));
+    expect(find.text('Yer götürüldü, ±12 m'), findsOneWidget);
+    await tapVisible(tester, start.last);
+    expect(f.tasks.calls, ['t1 inProgress @40.4']);
+    expect(find.text('Əraziyə çatdın?'), findsNothing);
+  });
+
+  testWidgets('bitməyən işə qayıdanda təkrar təsdiq istənmir', (tester) async {
+    final f = as(AccessLevel.worker, TaskStatus.blocked);
+    await pumpApp(tester, f, location: '/tasks/t1');
+    await tapVisible(tester, find.text('Davam et'));
+    expect(f.tasks.calls, ['t1 inProgress']);
   });
 
   testWidgets('bitmədi səbəbsiz göndərilmir, xətada mətn itmir', (
@@ -76,7 +105,7 @@ void main() {
       ]),
     );
     await pumpApp(tester, f);
-    await tapVisible(tester, find.text('Yeni tapşırıq'));
+    await tapVisible(tester, find.byTooltip('Yeni tapşırıq'));
     await tapVisible(tester, find.text('Tapşırığı göndər'));
     expect(find.text('Bu sahəni doldur'), findsOneWidget);
 
@@ -139,6 +168,94 @@ void main() {
     expect(f.inbox.read, ['task_t1']);
   });
 
+  testWidgets('yad mesajı hamıdan yalnız rəhbər silir, özündən hər kəs', (
+    tester,
+  ) async {
+    for (final (level, chat, can) in [
+      (AccessLevel.worker, 'general', true),
+      (AccessLevel.manager, 'general', true),
+      (AccessLevel.manager, 'dm_uid-manager_uid-worker', false),
+      (AccessLevel.lead, 'general', false),
+    ]) {
+      final f = as(level);
+      await pumpApp(tester, f, location: '/chat/$chat');
+      await tester.longPress(find.text('Gəldim'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 seçildi'), findsOneWidget);
+      await tapVisible(tester, find.byTooltip('Sil'));
+      expect(
+        find.text('Hamıdan sil'),
+        can ? findsOneWidget : findsNothing,
+        reason: '${level.name} $chat',
+      );
+      expect(f.chats.deleted, isEmpty);
+      await tapVisible(tester, find.text(can ? 'Hamıdan sil' : 'Məndən sil'));
+      expect(f.chats.deleted, ['$chat m1 ${can ? 'hamı' : 'özüm'}']);
+      expect(find.text('1 seçildi'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('bir neçə mesaj seçilir, silinənin izi görünür, gizlədilən yox', (
+    tester,
+  ) async {
+    final f = as(AccessLevel.worker);
+    Message message(String id, String text, {String? gone, String? hidden}) =>
+        Message(
+          id: id,
+          by: 'uid-worker',
+          text: text,
+          deletedBy: gone,
+          hiddenFor: [?hidden],
+        );
+    f.chats.messages = [
+      message('m4', 'Dörd'),
+      message('m3', 'Üç'),
+      message('m2', '', gone: 'uid-worker'),
+      message('m1', 'Bir', hidden: 'uid-worker'),
+    ];
+    await pumpApp(tester, f, location: '/chat/general');
+    expect(find.text('Bir'), findsNothing);
+    expect(find.text('Bu mesajı sildin'), findsOneWidget);
+
+    // Telefonda adi toxunuş seçmir, basıb saxlamaq lazımdır.
+    await tapVisible(tester, find.text('Üç'));
+    expect(find.text('1 seçildi'), findsNothing);
+    await tester.longPress(find.text('Üç'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Dörd'));
+    expect(find.text('2 seçildi'), findsOneWidget);
+    await tapVisible(tester, find.byTooltip('Sil'));
+    expect(find.text('2 mesaj silinsin?'), findsOneWidget);
+    await tapVisible(tester, find.text('İmtina'));
+    await tapVisible(tester, find.text('Bu mesajı sildin'));
+    await tapVisible(tester, find.byTooltip('Sil'));
+    expect(find.text('Hamıdan sil'), findsOneWidget);
+    await tapVisible(tester, find.text('Məndən sil'));
+    expect(f.chats.deleted, ['general m4,m3,m2 özüm']);
+    // Tək silinmiş mesaj bir də hamıdan silinmir.
+    await tester.longPress(find.text('Bu mesajı sildin'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byTooltip('Sil'));
+    expect(find.text('Hamıdan sil'), findsNothing);
+  });
+
+  testWidgets('tapşırıq mətni, müştəri və nömrə ilə tapılır', (tester) async {
+    final f = as(AccessLevel.manager);
+    await pumpApp(tester, f);
+    final card = find.byType(TaskCard);
+    expect(card, findsOneWidget);
+    await tapVisible(tester, find.byTooltip('Axtar'));
+    await tester.enterText(find.byType(TextField), '№7');
+    await tester.pumpAndSettle();
+    expect(card, findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'belə iş yoxdur');
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+    await tapVisible(tester, find.byTooltip('Bağla'));
+    expect(card, findsOneWidget);
+  });
+
   testWidgets('mesaj göndərilir', (tester) async {
     final f = as(AccessLevel.manager);
     await pumpApp(tester, f, location: '/chat/t1');
@@ -148,5 +265,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(f.chats.sent, ['t1 Yaxşı']);
     expect(find.text(' Yaxşı '), findsNothing);
+  });
+
+  testWidgets('mesajı olmayan söhbət boş açılır, ilk mesaj görünür', (
+    tester,
+  ) async {
+    for (final chat in ['t1', 'dm_uid-manager_uid-worker']) {
+      final f = as(AccessLevel.manager);
+      f.chats.missing = true;
+      await pumpApp(tester, f, location: '/chat/$chat');
+      expect(find.text('Hələ mesaj yoxdur'), findsOneWidget, reason: chat);
+      await tester.enterText(find.byType(TextField), 'Salam');
+      await tester.tap(find.byIcon(Icons.arrow_upward));
+      await tester.pumpAndSettle();
+      expect(f.chats.sent, ['$chat Salam']);
+      expect(find.text('Gəldim'), findsOneWidget, reason: chat);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

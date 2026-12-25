@@ -97,8 +97,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginAction => 'Sign in';
 
   @override
-  String get loginHelp =>
-      'Your company manager creates your account. Forgot your password? Ask them for a new one.';
+  String get loginHelp => 'Your company manager creates your account.';
+
+  @override
+  String get loginForgot => 'Forgot password?';
+
+  @override
+  String get forgotTitle => 'Ask for a new password';
+
+  @override
+  String get forgotBody =>
+      'An employee\'s request goes to the company manager, a manager\'s request goes to Area Ticket. They will tell you the new password.';
+
+  @override
+  String get forgotSend => 'Send request';
+
+  @override
+  String get forgotSent => 'Request sent';
+
+  @override
+  String get resetWaiting => 'Needs a password';
+
+  @override
+  String get resetRequests => 'Password requests';
+
+  @override
+  String get resetHelp =>
+      'Asked for a new password. First call a number you already know to confirm it is them, then set a new password below.';
+
+  @override
+  String get resetDismiss => 'Dismiss request';
 
   @override
   String get loginUsernameHint => 'For example: elvin.logi';
@@ -203,32 +231,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldAddress => 'Address';
 
   @override
-  String get fieldCreatedBy => 'Created by';
-
-  @override
-  String homeGreeting(String name) {
-    return 'Hi, $name';
-  }
-
-  @override
-  String homeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count open tasks',
-      one: '$count open task',
-      zero: 'No open tasks',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String filterOpen(int count) {
+  String filterOpen(String count) {
     return 'Open ($count)';
   }
 
   @override
-  String filterBlocked(int count) {
+  String filterBlocked(String count) {
     return 'Not finished ($count)';
   }
 
@@ -729,7 +737,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t add the photo. Choose a JPEG or PNG and check permissions.';
 
   @override
-  String get errorBadLogo => 'The logo must be a JPEG or PNG under 150 KB.';
+  String get errorBadLogo => 'Could not open the image. Choose a JPEG or PNG.';
 
   @override
   String get errorNotAllowed => 'You don\'t have permission to do this.';
@@ -746,4 +754,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'That didn\'t work. Try again.';
+
+  @override
+  String get arrivalTitle => 'Are you on site?';
+
+  @override
+  String get arrivalHelp =>
+      'Take a photo or send your current location. One is enough.';
+
+  @override
+  String get arrivalLocate => 'Send my location';
+
+  @override
+  String get arrivalLocating => 'Finding location…';
+
+  @override
+  String arrivalLocated(int meters) {
+    return 'Location added, ±$meters m';
+  }
+
+  @override
+  String get arrivalRequired => 'Add a photo or your location to start.';
+
+  @override
+  String eventLocation(int meters) {
+    return 'View location (±$meters m)';
+  }
+
+  @override
+  String get messageCopy => 'Copy';
+
+  @override
+  String get messageCopied => 'Copied';
+
+  @override
+  String get messageDeleted => 'Message deleted';
+
+  @override
+  String get errorLocationDenied =>
+      'Location is not allowed. Allow it in settings or take a photo.';
+
+  @override
+  String get errorLocationOff =>
+      'Location not found. Turn on location (GPS) or take a photo.';
+
+  @override
+  String messagesSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String messageDeleteAsk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count messages?',
+      one: 'Delete message?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleteAll => 'Delete for everyone';
+
+  @override
+  String get messageDeleteMine => 'Delete for me';
+
+  @override
+  String get messageGone => 'This message was deleted';
+
+  @override
+  String get messageGoneMine => 'You deleted this message';
+
+  @override
+  String messageGoneBy(String name) {
+    return '$name deleted this message';
+  }
+
+  @override
+  String get logoAdjust => 'Adjust';
+
+  @override
+  String get logoEditTitle => 'Place the logo';
+
+  @override
+  String get logoEditHelp =>
+      'Drag the logo with a finger or mouse, zoom with the slider.';
+
+  @override
+  String get logoFrame => 'Logo frame';
+
+  @override
+  String get logoZoom => 'Zoom';
+
+  @override
+  String get logoCenter => 'Center';
+
+  @override
+  String get logoGround => 'Background';
+
+  @override
+  String get logoGroundLight => 'White';
+
+  @override
+  String get logoGroundDark => 'Dark';
+
+  @override
+  String get logoPreview => 'How it looks in the app';
+
+  @override
+  String get logoRemoveAsk => 'Remove the logo?';
+
+  @override
+  String get signOutAsk => 'Sign out?';
+
+  @override
+  String get signOutHelp => 'You will need your password to sign in again.';
+
+  @override
+  String get searchEmpty => 'Nothing found';
+
+  @override
+  String get chatTask => 'Task chat';
 }

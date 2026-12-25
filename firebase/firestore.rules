@@ -8,16 +8,17 @@ rules_version = '2';
 //
 // admins/{uid}                 platforma admini (sənədin olması kifayətdir)
 // users/{uid}                  companyId, name, username, roleId, level, groupId,
-//                              createOverride, canCreate, active
+//                              createOverride, canCreate, active, resetAskedAt
 //   inbox/{id}                 bildirişlər: kind, taskId, chatId, text, unread, at
 //   devices/{id}               telefon tokenləri, heç kim oxumur
 // companies/{cid}              name, code, active, roles, groups, jobTypes
-//   assets/logo                data (bytes)
+//   assets/logo, logoSource    data (bytes): yerləşdirilmiş loqo və şəklin özü
 //   customers/{id}             name, phone, address, note
 //   tasks/{id}                 text, status, open, viewers[], ...
-//     events/{id}, photos/{id} gediş və şəkillər
+//     events/{id}, photos/{id} gediş ("Başladım"da yer) və şəkillər
 //   chats/{id}                 general | dm_<uid>_<uid> | tapşırığın ID-si
-//     messages/{id}            text, photo, by, at
+//     messages/{id}            text, photo, by, at, deletedBy (hamıdan silinib),
+//                              hiddenFor[] (yalnız özündən silənlər)
 //   private/{id}               sayğac, heç kim oxumur
 //
 // Rol və aktivlik hər sorğuda sənəddən oxunur, dəyişiklik dərhal işləyir.

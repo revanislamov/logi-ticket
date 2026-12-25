@@ -31,7 +31,7 @@ class TicketCard extends StatelessWidget {
     );
     return Material(
       color: context.colors.surface,
-      shape: _TicketBorder(notchFromBottom: height),
+      shape: _TicketBorder(notchFromBottom: height, edge: context.colors.edge),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -61,9 +61,10 @@ class TicketCard extends StatelessWidget {
 const double _notch = 9;
 
 class _TicketBorder extends ShapeBorder {
-  const _TicketBorder({required this.notchFromBottom});
+  const _TicketBorder({required this.notchFromBottom, required this.edge});
 
   final double notchFromBottom;
+  final Color edge;
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
@@ -92,18 +93,28 @@ class _TicketBorder extends ShapeBorder {
       getOuterPath(rect, textDirection: textDirection);
 
   @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) =>
+      canvas.drawPath(
+        getOuterPath(rect),
+        Paint()
+          ..color = edge
+          ..style = PaintingStyle.stroke
+          // Yarısını kartın öz kəsimi gizlədir, 1 dp görünür.
+          ..strokeWidth = 2,
+      );
 
   @override
   ShapeBorder scale(double t) =>
-      _TicketBorder(notchFromBottom: notchFromBottom * t);
+      _TicketBorder(notchFromBottom: notchFromBottom * t, edge: edge);
 
   @override
   bool operator ==(Object other) =>
-      other is _TicketBorder && other.notchFromBottom == notchFromBottom;
+      other is _TicketBorder &&
+      other.notchFromBottom == notchFromBottom &&
+      other.edge == edge;
 
   @override
-  int get hashCode => notchFromBottom.hashCode;
+  int get hashCode => Object.hash(notchFromBottom, edge);
 }
 
 class _Perforation extends CustomPainter {

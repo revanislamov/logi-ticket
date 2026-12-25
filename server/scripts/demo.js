@@ -44,7 +44,7 @@ const uidOf = async (username) =>
   (await getAuth().getUserByEmail(accounts.loginEmail(username)).catch(() => null))?.uid;
 
 async function platformAdmin() {
-  const username = "admin";
+  const username = process.env.ADMIN_USERNAME || "admin";
   let uid = await uidOf(username);
   if (uid) await getAuth().updateUser(uid, { password: ADMIN_PASSWORD });
   else {
@@ -59,7 +59,7 @@ async function platformAdmin() {
 async function main() {
   ensureApp();
   const admin = await platformAdmin();
-  console.log("admin paneli: admin");
+  console.log(`admin paneli: ${process.env.ADMIN_USERNAME || "admin"}`);
 
   const who = {};
   const isNew = !(await getFirestore().doc(`companies/${COMPANY}`).get()).exists;
@@ -90,7 +90,10 @@ async function main() {
   const depot = await customer("Nümunə Anbar", "+994 00 000 00 03", "Xətai rayonu, Bakı");
 
   const create = async (by, data) => (await tasks.createTask(who[by], data)).id;
-  const step = (by, id, status, note) => tasks.setStatus(who[by], { id, status, note });
+  const site = { lat: 40.3777, lng: 49.892, accuracy: 12 };
+  const step = (by, id, status, note) => tasks.setStatus(who[by], {
+    id, status, note, ...(status === "inProgress" && { location: site }),
+  });
   const now = Date.now();
 
   await create("mudir", {

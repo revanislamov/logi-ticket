@@ -65,6 +65,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               ),
             ],
             AsyncValue(:final value?) => [
+              if (!value.any((c) => c.matches(_query)))
+                Text(l.searchEmpty, style: context.text.bodyLarge),
               for (final c in value)
                 if (c.matches(_query))
                   Panel(
@@ -108,14 +110,17 @@ class CustomerScreen extends ConsumerWidget {
         child: const _CustomerForm(null),
       );
     }
-    final customers = ref.watch(customersProvider).value;
+    final loaded = ref.watch(customersProvider);
+    final customers = loaded.value;
     final customer = customers?.where((c) => c.id == id).firstOrNull;
-    final tasks = ref.watch(customerTasksProvider(id)).value ?? const [];
+    final tasks = ref.watch(customerTasksProvider(id));
     return PageFrame(
       title: customer?.name ?? '',
       fallback: '/customers',
       child: customer == null
-          ? (customers == null
+          ? (loaded.hasError
+                ? ErrorNotice(AppFailure.ofRead(loaded.error!).message(l))
+                : customers == null
                 ? const Loading()
                 : CenteredNotice(
                     icon: Icons.search_off,
@@ -129,9 +134,18 @@ class CustomerScreen extends ConsumerWidget {
                 _CustomerForm(customer, key: ValueKey(id)),
                 const SizedBox(height: 16),
                 Text(l.customerTasks, style: context.text.headlineMedium),
-                if (tasks.isEmpty)
-                  Text(l.tasksEmptyTitle, style: context.text.bodyLarge),
-                for (final t in tasks) TaskCard(t),
+                ...switch (tasks) {
+                  AsyncValue(value: []) => [
+                    Text(l.tasksEmptyTitle, style: context.text.bodyLarge),
+                  ],
+                  AsyncValue(:final value?) => [
+                    for (final t in value) TaskCard(t),
+                  ],
+                  AsyncError(:final error) => [
+                    ErrorNotice(AppFailure.ofRead(error).message(l)),
+                  ],
+                  _ => const [Loading()],
+                },
               ],
             ),
     );
@@ -164,7 +178,7 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> with Submitting {
   }
 
   Future<void> _save() async {
-    if (busy || !_form.currentState!.validate()) return;
+    if (busy || !validForm(_form)) return;
     final l = AppLocalizations.of(context);
     final saved = await submit(
       () => ref

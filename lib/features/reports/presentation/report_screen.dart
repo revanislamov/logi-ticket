@@ -19,8 +19,9 @@ class ReportScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportScreenState extends ConsumerState<ReportScreen> {
-  static final _now = DateTime.now();
-  var _month = DateTime(_now.year, _now.month);
+  // Hər açılışda yenidən hesablanır: tətbiq aylarla açıq qala bilər.
+  final _now = DateTime.now();
+  late var _month = DateTime(_now.year, _now.month);
 
   String get _key =>
       '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
@@ -121,7 +122,7 @@ class _Totals extends StatelessWidget {
     Widget cell(String label, int value, {bool strong = false}) => Expanded(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: strong ? c.accent : c.surface,
+          color: strong ? c.accentSoft : c.surface,
           borderRadius: BorderRadius.circular(AppSize.cardRadius),
         ),
         child: Padding(
@@ -133,13 +134,13 @@ class _Totals extends StatelessWidget {
               Text(
                 '$value',
                 style: context.text.displayMedium!.copyWith(
-                  color: strong ? c.onAccent : c.ink,
+                  color: strong ? c.onAccentSoft : c.ink,
                 ),
               ),
               Text(
                 label,
                 style: context.text.bodyMedium!.copyWith(
-                  color: strong ? c.onAccent : c.inkMuted,
+                  color: strong ? c.onAccentSoft : c.inkMuted,
                 ),
               ),
             ],

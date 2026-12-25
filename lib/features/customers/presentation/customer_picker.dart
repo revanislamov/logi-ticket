@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/customers_repository.dart';
@@ -28,8 +29,9 @@ class _PickerState extends ConsumerState<_Picker> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final all = ref.watch(customersProvider);
     final found = [
-      for (final c in ref.watch(customersProvider).value ?? const <Customer>[])
+      for (final c in all.value ?? const <Customer>[])
         if (c.matches(_query)) c,
     ];
     return Padding(
@@ -57,11 +59,17 @@ class _PickerState extends ConsumerState<_Picker> {
             Expanded(
               child: found.isEmpty
                   ? Center(
-                      child: Text(
-                        l.customersEmpty,
-                        style: context.text.bodyLarge,
-                        textAlign: TextAlign.center,
-                      ),
+                      child: all.isLoading
+                          ? const CircularProgressIndicator()
+                          : Text(
+                              all.hasError
+                                  ? AppFailure.ofRead(all.error!).message(l)
+                                  : _query.trim().isEmpty
+                                  ? l.customersEmpty
+                                  : l.searchEmpty,
+                              style: context.text.bodyLarge,
+                              textAlign: TextAlign.center,
+                            ),
                     )
                   : ListView.builder(
                       itemCount: found.length,

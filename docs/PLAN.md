@@ -16,7 +16,7 @@ Qeyd tarixi: 2026-12-25. Vəziyyət: ilk versiya (1.0.0) canlıdadır. Bax: `doc
 | Ad | Kod | İşi |
 |---|---|---|
 | Gecə qarası | `#0B0B0C` | arxa fon |
-| Saf ağ | `#FFFFFF` | mətn |
+| Saf ağ | `#FFFFFF` | mətn (1.0.2-dən yumşaq ağ `#E8E8EC`, göz yorulmasın; fon və limon da yumşaldılıb, bax: `DESIGN.md`) |
 | Limon yaşılı | `#C8F53B` | vurğu və düymə |
 
 Kontrast: ağ/qara 19.7:1, limon/qara 15.5:1, limon/ağ 1.3:1. Ona görə limon düymənin mətni qara olmalıdır, ağ yox.
@@ -72,11 +72,21 @@ Suallar qısa və birlikdə verilir (istifadəçi belə istədi), hər cavab də
 - Mesajlaşma: ümumi söhbət, ikili söhbət, hər tapşırığın öz söhbəti
 - Şəkillər Firestore-dadır (kiçildilir, ən çox 700 KB), çünki Firebase Storage Blaze istəyir
 - Server Vercel funksiyalarıdır (Frankfurt), Cloud Functions çıxarılıb
+- **Parolu unudanda (istifadəçinin istəyi, 1.0.1):** girişdə "Parolu unutdum" sorğu göndərir. Rəhbərin sorğusu admin panelinin ilk səhifəsində, işçininki şirkətinin işçilər siyahısında görünür. Parolu insan dəyişir, sorğu özü heç nəyi açmır
+- **1.0.2 (istifadəçinin istəyi):**
+  - "Başladım" basanda işçi əraziyə çatdığını şəkil **və ya** yeri ilə göstərir, biri məcburidir. Yer bir dəfə, düyməyə basanda götürülür, arxa fonda izləmə yoxdur. "Bitmədi"dən sonra "Davam et" təkrar istəmir
+  - Yer üçün kənar paket yoxdur: Android-də `MainActivity.kt`, web-də `package:web` (dart.dev)
+  - Mesaj WhatsApp kimi silinir: basıb saxla, bir neçəsini seç, "Hamıdan sil" və ya "Məndən sil". Hamıdan silinənin mətni və şəkli bazadan gedir, "Bu mesaj silindi" izi qalır. Hərə özününkünü, rəhbər ümumi və tapşırıq söhbətində hamınınkını hamıdan silir. Vaxt həddi yoxdur
+  - Loqo həm şirkət ayarlarında, həm admin panelində yerləşdirilir: sürüşdür, böyüt, fonu seç
+  - Mobil görünüş sadələşdi: bir parlaq düymə, kömür fon, tapşırıqda axtarış, bitməyən işin səbəbi kartda
+  - `agy` yoxlaması (`docs/agy/20261225-171218-yoxlama.md`) 15 qeyd verdi, düzəldilib: forma ilk səhv sahəyə sürüşür, itkili addımlar təsdiq istəyir, oxuma xətası səbəbi ilə yazılır, boş söhbət dərhal açılır. Bilərəkdən saxlanıb: tapşırıq addımları təsdiqsizdir (sürət üçün)
+  - Yeni rol birbaşa işçinin formasında yaradılır
+  - Şəffaf görünüş və sakit tapşırıq yazısı, bax: `docs/DESIGN.md`
 - Admin panelində şirkəti dayandırmaq düyməsi var. Filial, GPS yoxdur
 - Bir tünd tema. Logo: Gemini-nin 3 eskizindən 2-cisi (bilet + xəritə nişanı), qalanları `docs/design/brand/drafts/`
 
 ## Sonra görüləcək işlər
 - iPhone tətbiqi. O vaxta qədər iPhone-da web versiya
 - Tanıtım və tətbiqi yükləmə saytı (Vercel, admin panelindən ayrı). O vaxta qədər tətbiq GitHub linki ilə verilir
-- İşçilərin yerini göstərən GPS
+- İşçilərin yerini daim göstərən GPS (1.0.2-də yalnız "Başladım" anındakı yer var)
 - Filiallar

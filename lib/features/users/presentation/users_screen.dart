@@ -35,7 +35,11 @@ class UsersList extends ConsumerWidget {
         const SizedBox(height: 4),
         ...switch (ref.watch(usersProvider(company.id))) {
           AsyncValue(:final value?) => [
-            for (final user in value)
+            // Parol gözləyənlər yuxarıda.
+            for (final user in [
+              ...value.where((u) => u.resetAskedAt != null),
+              ...value.where((u) => u.resetAskedAt == null),
+            ])
               _UserTile(
                 user,
                 company: company,
@@ -85,18 +89,30 @@ class _UserTile extends StatelessWidget {
               ],
             ),
           ),
-          if (user.active)
-            const Icon(Icons.chevron_right)
+          if (!user.active)
+            _Mark(Icons.lock_outline, l.userBlocked)
+          else if (user.resetAskedAt != null)
+            _Mark(Icons.key_outlined, l.resetWaiting)
           else
-            Row(
-              spacing: 6,
-              children: [
-                const Icon(Icons.lock_outline, size: 20),
-                Text(l.userBlocked, style: context.text.labelMedium),
-              ],
-            ),
+            const Icon(Icons.chevron_right),
         ],
       ),
     );
   }
+}
+
+class _Mark extends StatelessWidget {
+  const _Mark(this.icon, this.label);
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 6,
+    children: [
+      Icon(icon, size: 20),
+      Text(label, style: context.text.labelMedium),
+    ],
+  );
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +15,8 @@ import '../../../l10n/app_localizations.dart';
 import '../data/company_repository.dart';
 import '../domain/company.dart';
 import 'company_logo.dart';
+import 'logo_editor.dart';
+import 'role_sheet.dart';
 
 /// Şirkətin adı, loqosu, iş növləri, qrupları və rolları.
 class CompanySettings extends ConsumerStatefulWidget {
@@ -26,14 +30,15 @@ class CompanySettings extends ConsumerStatefulWidget {
 
 class _CompanySettingsState extends ConsumerState<CompanySettings>
     with Submitting {
-  static const _maxLogo = 150 * 1024;
-
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.company.name);
   late var _roles = widget.company.roles;
   late var _groups = widget.company.groups;
   late var _jobTypes = widget.company.jobTypes;
   var _logoBusy = false;
+
+  /// Saxlanmamış dəyişiklik var: başqa cihazdan gələn yenilik onu silməsin.
+  var _edited = false;
 
   @override
   void dispose() {
@@ -42,9 +47,11 @@ class _CompanySettingsState extends ConsumerState<CompanySettings>
   }
 
   Future<void> _save() async {
-    if (busy || !_form.currentState!.validate()) return;
+    if (busy || !validForm(_form)) return;
     final l = AppLocalizations.of(context);
     final repository = ref.read(companyRepositoryProvider);
+    // Yeni bəndlərin ID-si cavabdan əvvəl də gələ bilər.
+    _edited = false;
     final saved = await submit(
       () => repository.save(
         widget.company.id,
@@ -54,34 +61,67 @@ class _CompanySettingsState extends ConsumerState<CompanySettings>
         jobTypes: _jobTypes,
       ),
     );
+    if (!saved) _edited = true;
     if (saved && mounted) showNote(context, l.saved);
   }
+
+  void _edit(VoidCallback change) => setState(() {
+    _edited = true;
+    change();
+  });
 
   /// Yeni bəndlərin ID-sini server verir, saxlanandan sonra oradan götürülür.
   @override
   void didUpdateWidget(CompanySettings old) {
     super.didUpdateWidget(old);
-    if (identical(old.company, widget.company)) return;
+    if (identical(old.company, widget.company) || _edited) return;
     _roles = widget.company.roles;
     _groups = widget.company.groups;
     _jobTypes = widget.company.jobTypes;
   }
 
-  Future<void> _logo({required bool remove}) async {
-    final l = AppLocalizations.of(context);
+  /// Yeni şəkil seçir və ya mövcud loqonu (`current`) yenidən yerləşdirir.
+  Future<void> _placeLogo([Uint8List? current]) => _logo(() async {
     final repository = ref.read(companyRepositoryProvider);
+    final id = widget.company.id;
+    final source = current == null
+        ? await ref.read(photoPickerProvider).pickLogo()
+        : await repository.logoSource(id) ?? current;
+    if (source == null || !mounted) return false;
+    final placed = await showLogoEditor(
+      context,
+      source: source,
+      companyName: widget.company.name,
+    );
+    if (placed == null) return false;
+    await repository.saveLogo(
+      id,
+      placed,
+      // Çox böyük şəkil saxlanmır, onda "Yerini düzəlt" hazır loqodan başlayır.
+      source: source.length <= maxPhotoBytes ? source : null,
+    );
+    return true;
+  });
+
+  Future<void> _removeLogo() => _logo(() async {
+    final l = AppLocalizations.of(context);
+    final sure = await confirm(
+      context,
+      title: l.logoRemoveAsk,
+      action: l.logoRemove,
+    );
+    if (!sure) return false;
+    await ref.read(companyRepositoryProvider).saveLogo(widget.company.id, null);
+    return true;
+  });
+
+  Future<void> _logo(Future<bool> Function() action) async {
+    final l = AppLocalizations.of(context);
     setState(() => _logoBusy = true);
     AppFailure? failed;
+    var done = false;
     try {
-      if (remove) {
-        await repository.saveLogo(widget.company.id, null);
-      } else {
-        final picked = await ref.read(photoPickerProvider).pickLogo();
-        if (picked != null) {
-          if (picked.length > _maxLogo) throw AppFailure.badPhoto;
-          await repository.saveLogo(widget.company.id, picked);
-        }
-      }
+      done = await action();
     } on AppFailure catch (e) {
       failed = e;
     } on Exception {
@@ -89,6 +129,7 @@ class _CompanySettingsState extends ConsumerState<CompanySettings>
     }
     if (!mounted) return;
     setState(() => _logoBusy = false);
+    if (done) showNote(context, l.saved);
     if (failed != null) {
       showNote(
         context,
@@ -100,8 +141,7 @@ class _CompanySettingsState extends ConsumerState<CompanySettings>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final hasLogo =
-        ref.watch(companyLogoProvider(widget.company.id)).value != null;
+    final logo = ref.watch(companyLogoProvider(widget.company.id)).value;
     return Form(
       key: _form,
       child: Column(
@@ -118,15 +158,21 @@ class _CompanySettingsState extends ConsumerState<CompanySettings>
                   children: [
                     OutlinedButton(
                       style: _small,
-                      onPressed: _logoBusy ? null : () => _logo(remove: false),
+                      onPressed: _logoBusy ? null : _placeLogo,
                       child: Text(l.logoChoose),
                     ),
-                    if (hasLogo)
+                    if (logo != null) ...[
                       OutlinedButton(
                         style: _small,
-                        onPressed: _logoBusy ? null : () => _logo(remove: true),
+                        onPressed: _logoBusy ? null : () => _placeLogo(logo),
+                        child: Text(l.logoAdjust),
+                      ),
+                      OutlinedButton(
+                        style: _small,
+                        onPressed: _logoBusy ? null : _removeLogo,
                         child: Text(l.logoRemove),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -147,18 +193,18 @@ class _CompanySettingsState extends ConsumerState<CompanySettings>
             help: l.jobTypesHelp,
             add: l.jobTypeAdd,
             items: _jobTypes,
-            onChanged: (v) => setState(() => _jobTypes = v),
+            onChanged: (v) => _edit(() => _jobTypes = v),
           ),
           _NamedSection(
             title: l.groupsTitle,
             help: l.groupsHelp,
             add: l.groupAdd,
             items: _groups,
-            onChanged: (v) => setState(() => _groups = v),
+            onChanged: (v) => _edit(() => _groups = v),
           ),
           _RolesSection(
             roles: _roles,
-            onChanged: (v) => setState(() => _roles = v),
+            onChanged: (v) => _edit(() => _roles = v),
           ),
           const SizedBox(height: 28),
           if (failure case final failure?) ...[
@@ -323,11 +369,9 @@ class _RolesSection extends StatelessWidget {
   final ValueChanged<List<CompanyRole>> onChanged;
 
   Future<void> _edit(BuildContext context, [int? index]) async {
-    final result = await showModalBottomSheet<_RoleResult>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _RoleSheet(index == null ? null : roles[index]),
+    final result = await showRoleSheet(
+      context,
+      index == null ? null : roles[index],
     );
     if (result == null) return;
     final next = [...roles];
@@ -378,140 +422,6 @@ class _RolesSection extends StatelessWidget {
           onPressed: () => _edit(context),
         ),
       ],
-    );
-  }
-}
-
-/// `role == null` rolun silinməsidir.
-class _RoleResult {
-  const _RoleResult(this.role);
-
-  final CompanyRole? role;
-}
-
-class _RoleSheet extends StatefulWidget {
-  const _RoleSheet(this.role);
-
-  final CompanyRole? role;
-
-  @override
-  State<_RoleSheet> createState() => _RoleSheetState();
-}
-
-class _RoleSheetState extends State<_RoleSheet> {
-  final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.role?.name);
-  late var _level = widget.role?.level ?? AccessLevel.worker;
-  late var _canCreate = widget.role?.canCreate ?? false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final manager = _level == AccessLevel.manager;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Form(
-        key: _form,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              TextFormField(
-                controller: _name,
-                maxLength: 60,
-                style: context.text.bodyLarge,
-                decoration: InputDecoration(
-                  labelText: l.fieldRoleName,
-                  hintText: l.fieldRoleHint,
-                  counterText: '',
-                ),
-                validator: (v) => Validators.required(l, v),
-              ),
-              Text(l.roleLevel, style: context.text.titleMedium),
-              for (final level in AccessLevel.values)
-                Semantics(
-                  selected: _level == level,
-                  child: Material(
-                    color: _level == level
-                        ? context.colors.accent
-                        : context.colors.surfaceHigh,
-                    borderRadius: BorderRadius.circular(AppSize.fieldRadius),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => setState(() => _level = level),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: DefaultTextStyle.merge(
-                          style: TextStyle(
-                            color: _level == level
-                                ? context.colors.onAccent
-                                : context.colors.ink,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                level.label(l),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(level.help(l)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.userCanCreate, style: context.text.titleMedium),
-                value: manager || _canCreate,
-                onChanged: manager
-                    ? null
-                    : (v) => setState(() => _canCreate = v),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if (!_form.currentState!.validate()) return;
-                  Navigator.of(context).pop(
-                    _RoleResult(
-                      CompanyRole(
-                        id: widget.role?.id,
-                        name: _name.text.trim(),
-                        level: _level,
-                        canCreate: manager || _canCreate,
-                      ),
-                    ),
-                  );
-                },
-                child: Text(l.ok),
-              ),
-              if (widget.role != null)
-                TextButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(const _RoleResult(null)),
-                  child: Text(l.roleDelete),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

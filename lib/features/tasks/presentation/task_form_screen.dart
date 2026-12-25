@@ -19,6 +19,7 @@ import '../../customers/presentation/customer_picker.dart';
 import '../../users/data/users_repository.dart';
 import '../data/tasks_repository.dart';
 import '../domain/task.dart';
+import 'task_visuals.dart';
 
 /// Mövcud tapşırığı yükləyib formanı açır.
 class EditTaskScreen extends ConsumerWidget {
@@ -28,10 +29,13 @@ class EditTaskScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final task = ref.watch(taskProvider(id)).value;
-    return task == null
+    final loaded = ref.watch(taskProvider(id));
+    if (loaded.value case final task?) {
+      return TaskFormScreen(key: ValueKey(id), task: task);
+    }
+    return loaded.isLoading
         ? const PageFrame(title: '', fallback: '/', child: Loading())
-        : TaskFormScreen(key: ValueKey(id), task: task);
+        : const TaskMissing();
   }
 }
 
@@ -113,7 +117,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen>
   }
 
   Future<void> _submit() async {
-    if (busy || !_form.currentState!.validate()) return;
+    if (busy || !validForm(_form)) return;
     final l = AppLocalizations.of(context);
     final repository = ref.read(tasksRepositoryProvider);
     final task = widget.task;
@@ -170,23 +174,24 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen>
     return PageFrame(
       title: widget.task == null ? l.taskNew : l.taskEdit,
       fallback: '/',
-      bottom: SizedBox(
-        width: double.infinity,
-        child: BusyButton(
-          label: widget.task == null ? l.taskSend : l.save,
-          busy: busy,
-          onPressed: _submit,
-        ),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (failure case final failure?) ErrorNotice(failure.message(l)),
+          BusyButton(
+            label: widget.task == null ? l.taskSend : l.save,
+            busy: busy,
+            onPressed: _submit,
+          ),
+        ],
       ),
       child: Form(
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (failure case final failure?) ...[
-              ErrorNotice(failure.message(l)),
-              const SizedBox(height: 16),
-            ],
             TextFormField(
               controller: _text,
               minLines: 4,

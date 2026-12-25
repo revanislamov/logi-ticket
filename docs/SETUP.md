@@ -11,6 +11,8 @@ Son yenilənmə: 2026-12-25
 - [x] Köhnə 0.1.0 APK, GitHub buraxılışı, köhnə 6 hesab və sənədləri silinib
 - [x] Vercel MCP qoşulub (`area-ticket`, `area-ticket-admin`)
 - [x] GitHub: `revanislamov/logi-ticket`, istifadəçinin qərarı ilə **açıqdır**. Parol və açar heç vaxt commit olunmur
+- [x] 1.0.1 ("Parolu unutdum") hər iki saytda canlıdır
+- [x] **1.0.2** hər iki saytda canlıdır (2026-12-25): mesajı WhatsApp kimi silmək, işçinin formasında yeni rol, "Başladım"da şəkil və ya yer, loqonu yerləşdirmək, sadə və sakit görünüş, `agy` qeydlərinin düzəlişləri. Flutter 54, server 37 test, Android uçdan-uca test və brauzer yoxlaması keçib. APK: `~/Desktop/area-ticket-1.0.2.apk`. GitHub buraxılışı lazım deyil (istifadəçinin qərarı). Server köhnə APK-dan "Başladım"ı qəbul etmir, telefonlarda 1.0.2 qurulmalıdır
 - [ ] Vercel Hobby planı kommersiya üçün deyil, müştəri gələndə Pro lazımdır
 
 ## Canlını yenidən qurmaq (yalnız razılıqla)
@@ -73,6 +75,7 @@ scripts/test-backend.sh    # server və qaydalar, emulators.sh bağlı olmalıd�
 scripts/test-e2e.sh        # Android-də tam axın: emulators.sh, api.sh, seed.sh və logi_pixel lazımdır
 ```
 - Pəncərəsiz Android emulyatoru çökürsə: `emulator -avd logi_pixel -no-window -gpu swiftshader_indirect`
+- Release APK yalnız ARM üçündür, x86 emulyatorda belə qurulur: `adb install --abi arm64-v8a <apk>`
 - Emulyatorun saxta `apiKey`-i "A" + 38 simvol olmalıdır
 
 ## Yığmaq və deploy

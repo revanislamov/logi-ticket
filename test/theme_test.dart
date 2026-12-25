@@ -22,14 +22,21 @@ void main() {
     });
   }
   test('mətn hər fonda ən azı 7:1', () {
-    for (final bg in [c.canvas, c.surface, c.surfaceHigh]) {
-      expect(_contrast(c.ink, bg), greaterThanOrEqualTo(7));
-      expect(_contrast(c.inkMuted, bg), greaterThanOrEqualTo(7));
-      expect(_contrast(c.danger, bg), greaterThanOrEqualTo(7));
+    for (final under in [c.canvas, c.glowWarm, c.glowCool, c.sheet]) {
+      for (final glass in [Colors.transparent, c.surface, c.surfaceHigh]) {
+        // Şəffaf kart arxasındakı fonla birlikdə yoxlanır.
+        final bg = Color.alphaBlend(glass, under);
+        for (final ink in [c.ink, c.inkSoft, c.inkMuted, c.danger]) {
+          expect(_contrast(ink, bg), greaterThanOrEqualTo(7));
+        }
+      }
     }
   });
   test('limon düymə 7:1, sahə çərçivəsi 3:1', () {
     expect(_contrast(c.accent, c.onAccent), greaterThanOrEqualTo(7));
-    expect(_contrast(c.outline, c.surfaceHigh), greaterThanOrEqualTo(3));
+    expect(
+      _contrast(c.outline, Color.alphaBlend(c.surfaceHigh, c.sheet)),
+      greaterThanOrEqualTo(3),
+    );
   });
 }

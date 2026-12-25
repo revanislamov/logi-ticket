@@ -97,8 +97,36 @@ class AppLocalizationsAz extends AppLocalizations {
   String get loginAction => 'Daxil ol';
 
   @override
-  String get loginHelp =>
-      'Hesabı şirkətinin rəhbəri açır. Parolu unutmusansa, ondan yenisini istə.';
+  String get loginHelp => 'Hesabı şirkətinin rəhbəri açır.';
+
+  @override
+  String get loginForgot => 'Parolu unutdum';
+
+  @override
+  String get forgotTitle => 'Yeni parol istə';
+
+  @override
+  String get forgotBody =>
+      'İşçinin sorğusu şirkətinin rəhbərinə, rəhbərin sorğusu Area Ticket-ə gedir. Yeni parolu sənə onlar deyəcək.';
+
+  @override
+  String get forgotSend => 'Sorğu göndər';
+
+  @override
+  String get forgotSent => 'Sorğu göndərildi';
+
+  @override
+  String get resetWaiting => 'Parol istəyir';
+
+  @override
+  String get resetRequests => 'Parol sorğuları';
+
+  @override
+  String get resetHelp =>
+      'Yeni parol istəyib. Əvvəl tanıdığın nömrəyə zəng edib özü olduğunu yoxla, sonra aşağıda yeni parol yaz.';
+
+  @override
+  String get resetDismiss => 'Sorğunu bağla';
 
   @override
   String get loginUsernameHint => 'Məsələn: elvin.logi';
@@ -203,31 +231,12 @@ class AppLocalizationsAz extends AppLocalizations {
   String get fieldAddress => 'Ünvan';
 
   @override
-  String get fieldCreatedBy => 'Yaradan';
-
-  @override
-  String homeGreeting(String name) {
-    return 'Salam, $name';
-  }
-
-  @override
-  String homeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count açıq tapşırıq',
-      zero: 'Açıq tapşırıq yoxdur',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String filterOpen(int count) {
+  String filterOpen(String count) {
     return 'Açıq ($count)';
   }
 
   @override
-  String filterBlocked(int count) {
+  String filterBlocked(String count) {
     return 'Bitmədi ($count)';
   }
 
@@ -720,8 +729,7 @@ class AppLocalizationsAz extends AppLocalizations {
       'Şəkil alınmadı. JPEG və ya PNG seç, icazəni yoxla.';
 
   @override
-  String get errorBadLogo =>
-      'Loqo JPEG və ya PNG olmalı, 150 KB-dan kiçik olmalıdır.';
+  String get errorBadLogo => 'Şəkil açılmadı. JPEG və ya PNG seç.';
 
   @override
   String get errorNotAllowed => 'Bunu etməyə icazən yoxdur.';
@@ -738,4 +746,125 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Alınmadı. Yenidən cəhd et.';
+
+  @override
+  String get arrivalTitle => 'Əraziyə çatdın?';
+
+  @override
+  String get arrivalHelp => 'Şəkil çək və ya olduğun yeri göndər. Biri bəsdir.';
+
+  @override
+  String get arrivalLocate => 'Yerimi göndər';
+
+  @override
+  String get arrivalLocating => 'Yer axtarılır…';
+
+  @override
+  String arrivalLocated(int meters) {
+    return 'Yer götürüldü, ±$meters m';
+  }
+
+  @override
+  String get arrivalRequired => 'Başlamaq üçün şəkil və ya yer əlavə et.';
+
+  @override
+  String eventLocation(int meters) {
+    return 'Yerə bax (±$meters m)';
+  }
+
+  @override
+  String get messageCopy => 'Kopyala';
+
+  @override
+  String get messageCopied => 'Kopyalandı';
+
+  @override
+  String get messageDeleted => 'Mesaj silindi';
+
+  @override
+  String get errorLocationDenied =>
+      'Yer icazəsi verilməyib. Ayarlardan icazə ver və ya şəkil çək.';
+
+  @override
+  String get errorLocationOff =>
+      'Yer tapılmadı. Telefonda yeri (GPS) aç və ya şəkil çək.';
+
+  @override
+  String messagesSelected(int count) {
+    return '$count seçildi';
+  }
+
+  @override
+  String messageDeleteAsk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesaj silinsin?',
+      one: 'Mesaj silinsin?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleteAll => 'Hamıdan sil';
+
+  @override
+  String get messageDeleteMine => 'Məndən sil';
+
+  @override
+  String get messageGone => 'Bu mesaj silindi';
+
+  @override
+  String get messageGoneMine => 'Bu mesajı sildin';
+
+  @override
+  String messageGoneBy(String name) {
+    return '$name bu mesajı sildi';
+  }
+
+  @override
+  String get logoAdjust => 'Yerini düzəlt';
+
+  @override
+  String get logoEditTitle => 'Loqonu yerləşdir';
+
+  @override
+  String get logoEditHelp =>
+      'Loqonu barmaqla və ya siçanla sürüşdür, xətlə böyüt.';
+
+  @override
+  String get logoFrame => 'Loqonun çərçivəsi';
+
+  @override
+  String get logoZoom => 'Böyütmə';
+
+  @override
+  String get logoCenter => 'Ortala';
+
+  @override
+  String get logoGround => 'Fon';
+
+  @override
+  String get logoGroundLight => 'Ağ';
+
+  @override
+  String get logoGroundDark => 'Tünd';
+
+  @override
+  String get logoPreview => 'Tətbiqdə belə görünəcək';
+
+  @override
+  String get logoRemoveAsk => 'Loqo silinsin?';
+
+  @override
+  String get signOutAsk => 'Hesabdan çıxırsan?';
+
+  @override
+  String get signOutHelp => 'Yenidən girmək üçün parol lazım olacaq.';
+
+  @override
+  String get searchEmpty => 'Heç nə tapılmadı';
+
+  @override
+  String get chatTask => 'Tapşırıq söhbəti';
 }

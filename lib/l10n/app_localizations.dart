@@ -274,8 +274,62 @@ abstract class AppLocalizations {
   /// No description provided for @loginHelp.
   ///
   /// In az, this message translates to:
-  /// **'Hesabı şirkətinin rəhbəri açır. Parolu unutmusansa, ondan yenisini istə.'**
+  /// **'Hesabı şirkətinin rəhbəri açır.'**
   String get loginHelp;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In az, this message translates to:
+  /// **'Parolu unutdum'**
+  String get loginForgot;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni parol istə'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotBody.
+  ///
+  /// In az, this message translates to:
+  /// **'İşçinin sorğusu şirkətinin rəhbərinə, rəhbərin sorğusu Area Ticket-ə gedir. Yeni parolu sənə onlar deyəcək.'**
+  String get forgotBody;
+
+  /// No description provided for @forgotSend.
+  ///
+  /// In az, this message translates to:
+  /// **'Sorğu göndər'**
+  String get forgotSend;
+
+  /// No description provided for @forgotSent.
+  ///
+  /// In az, this message translates to:
+  /// **'Sorğu göndərildi'**
+  String get forgotSent;
+
+  /// No description provided for @resetWaiting.
+  ///
+  /// In az, this message translates to:
+  /// **'Parol istəyir'**
+  String get resetWaiting;
+
+  /// No description provided for @resetRequests.
+  ///
+  /// In az, this message translates to:
+  /// **'Parol sorğuları'**
+  String get resetRequests;
+
+  /// No description provided for @resetHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Yeni parol istəyib. Əvvəl tanıdığın nömrəyə zəng edib özü olduğunu yoxla, sonra aşağıda yeni parol yaz.'**
+  String get resetHelp;
+
+  /// No description provided for @resetDismiss.
+  ///
+  /// In az, this message translates to:
+  /// **'Sorğunu bağla'**
+  String get resetDismiss;
 
   /// No description provided for @loginUsernameHint.
   ///
@@ -469,35 +523,17 @@ abstract class AppLocalizations {
   /// **'Ünvan'**
   String get fieldAddress;
 
-  /// No description provided for @fieldCreatedBy.
-  ///
-  /// In az, this message translates to:
-  /// **'Yaradan'**
-  String get fieldCreatedBy;
-
-  /// No description provided for @homeGreeting.
-  ///
-  /// In az, this message translates to:
-  /// **'Salam, {name}'**
-  String homeGreeting(String name);
-
-  /// No description provided for @homeCount.
-  ///
-  /// In az, this message translates to:
-  /// **'{count, plural, =0{Açıq tapşırıq yoxdur} other{{count} açıq tapşırıq}}'**
-  String homeCount(int count);
-
   /// No description provided for @filterOpen.
   ///
   /// In az, this message translates to:
   /// **'Açıq ({count})'**
-  String filterOpen(int count);
+  String filterOpen(String count);
 
   /// No description provided for @filterBlocked.
   ///
   /// In az, this message translates to:
   /// **'Bitmədi ({count})'**
-  String filterBlocked(int count);
+  String filterBlocked(String count);
 
   /// No description provided for @filterDone.
   ///
@@ -1396,7 +1432,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorBadLogo.
   ///
   /// In az, this message translates to:
-  /// **'Loqo JPEG və ya PNG olmalı, 150 KB-dan kiçik olmalıdır.'**
+  /// **'Şəkil açılmadı. JPEG və ya PNG seç.'**
   String get errorBadLogo;
 
   /// No description provided for @errorNotAllowed.
@@ -1428,6 +1464,210 @@ abstract class AppLocalizations {
   /// In az, this message translates to:
   /// **'Alınmadı. Yenidən cəhd et.'**
   String get errorUnknown;
+
+  /// No description provided for @arrivalTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Əraziyə çatdın?'**
+  String get arrivalTitle;
+
+  /// No description provided for @arrivalHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Şəkil çək və ya olduğun yeri göndər. Biri bəsdir.'**
+  String get arrivalHelp;
+
+  /// No description provided for @arrivalLocate.
+  ///
+  /// In az, this message translates to:
+  /// **'Yerimi göndər'**
+  String get arrivalLocate;
+
+  /// No description provided for @arrivalLocating.
+  ///
+  /// In az, this message translates to:
+  /// **'Yer axtarılır…'**
+  String get arrivalLocating;
+
+  /// No description provided for @arrivalLocated.
+  ///
+  /// In az, this message translates to:
+  /// **'Yer götürüldü, ±{meters} m'**
+  String arrivalLocated(int meters);
+
+  /// No description provided for @arrivalRequired.
+  ///
+  /// In az, this message translates to:
+  /// **'Başlamaq üçün şəkil və ya yer əlavə et.'**
+  String get arrivalRequired;
+
+  /// No description provided for @eventLocation.
+  ///
+  /// In az, this message translates to:
+  /// **'Yerə bax (±{meters} m)'**
+  String eventLocation(int meters);
+
+  /// No description provided for @messageCopy.
+  ///
+  /// In az, this message translates to:
+  /// **'Kopyala'**
+  String get messageCopy;
+
+  /// No description provided for @messageCopied.
+  ///
+  /// In az, this message translates to:
+  /// **'Kopyalandı'**
+  String get messageCopied;
+
+  /// No description provided for @messageDeleted.
+  ///
+  /// In az, this message translates to:
+  /// **'Mesaj silindi'**
+  String get messageDeleted;
+
+  /// No description provided for @errorLocationDenied.
+  ///
+  /// In az, this message translates to:
+  /// **'Yer icazəsi verilməyib. Ayarlardan icazə ver və ya şəkil çək.'**
+  String get errorLocationDenied;
+
+  /// No description provided for @errorLocationOff.
+  ///
+  /// In az, this message translates to:
+  /// **'Yer tapılmadı. Telefonda yeri (GPS) aç və ya şəkil çək.'**
+  String get errorLocationOff;
+
+  /// No description provided for @messagesSelected.
+  ///
+  /// In az, this message translates to:
+  /// **'{count} seçildi'**
+  String messagesSelected(int count);
+
+  /// No description provided for @messageDeleteAsk.
+  ///
+  /// In az, this message translates to:
+  /// **'{count, plural, =1{Mesaj silinsin?} other{{count} mesaj silinsin?}}'**
+  String messageDeleteAsk(int count);
+
+  /// No description provided for @messageDeleteAll.
+  ///
+  /// In az, this message translates to:
+  /// **'Hamıdan sil'**
+  String get messageDeleteAll;
+
+  /// No description provided for @messageDeleteMine.
+  ///
+  /// In az, this message translates to:
+  /// **'Məndən sil'**
+  String get messageDeleteMine;
+
+  /// No description provided for @messageGone.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu mesaj silindi'**
+  String get messageGone;
+
+  /// No description provided for @messageGoneMine.
+  ///
+  /// In az, this message translates to:
+  /// **'Bu mesajı sildin'**
+  String get messageGoneMine;
+
+  /// No description provided for @messageGoneBy.
+  ///
+  /// In az, this message translates to:
+  /// **'{name} bu mesajı sildi'**
+  String messageGoneBy(String name);
+
+  /// No description provided for @logoAdjust.
+  ///
+  /// In az, this message translates to:
+  /// **'Yerini düzəlt'**
+  String get logoAdjust;
+
+  /// No description provided for @logoEditTitle.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqonu yerləşdir'**
+  String get logoEditTitle;
+
+  /// No description provided for @logoEditHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqonu barmaqla və ya siçanla sürüşdür, xətlə böyüt.'**
+  String get logoEditHelp;
+
+  /// No description provided for @logoFrame.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqonun çərçivəsi'**
+  String get logoFrame;
+
+  /// No description provided for @logoZoom.
+  ///
+  /// In az, this message translates to:
+  /// **'Böyütmə'**
+  String get logoZoom;
+
+  /// No description provided for @logoCenter.
+  ///
+  /// In az, this message translates to:
+  /// **'Ortala'**
+  String get logoCenter;
+
+  /// No description provided for @logoGround.
+  ///
+  /// In az, this message translates to:
+  /// **'Fon'**
+  String get logoGround;
+
+  /// No description provided for @logoGroundLight.
+  ///
+  /// In az, this message translates to:
+  /// **'Ağ'**
+  String get logoGroundLight;
+
+  /// No description provided for @logoGroundDark.
+  ///
+  /// In az, this message translates to:
+  /// **'Tünd'**
+  String get logoGroundDark;
+
+  /// No description provided for @logoPreview.
+  ///
+  /// In az, this message translates to:
+  /// **'Tətbiqdə belə görünəcək'**
+  String get logoPreview;
+
+  /// No description provided for @logoRemoveAsk.
+  ///
+  /// In az, this message translates to:
+  /// **'Loqo silinsin?'**
+  String get logoRemoveAsk;
+
+  /// No description provided for @signOutAsk.
+  ///
+  /// In az, this message translates to:
+  /// **'Hesabdan çıxırsan?'**
+  String get signOutAsk;
+
+  /// No description provided for @signOutHelp.
+  ///
+  /// In az, this message translates to:
+  /// **'Yenidən girmək üçün parol lazım olacaq.'**
+  String get signOutHelp;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In az, this message translates to:
+  /// **'Heç nə tapılmadı'**
+  String get searchEmpty;
+
+  /// No description provided for @chatTask.
+  ///
+  /// In az, this message translates to:
+  /// **'Tapşırıq söhbəti'**
+  String get chatTask;
 }
 
 class _AppLocalizationsDelegate

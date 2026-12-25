@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_mark.dart';
+import '../../../core/widgets/backdrop.dart';
 import '../../../core/widgets/busy_button.dart';
+import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/language_picker.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_frame.dart';
@@ -18,6 +20,8 @@ import '../../company/data/company_repository.dart';
 import '../../company/domain/company.dart';
 import '../../company/presentation/company_logo.dart';
 import '../../company/presentation/company_settings.dart';
+import '../../auth/domain/app_user.dart';
+import '../../users/data/users_repository.dart';
 import '../../users/presentation/users_screen.dart';
 
 class CompaniesScreen extends ConsumerWidget {
@@ -27,60 +31,108 @@ class CompaniesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSize.gutter),
-              children: [
-                Row(
-                  children: [
-                    const Expanded(child: AppMark(withName: true)),
-                    IconButton(
-                      tooltip: l.signOut,
-                      icon: const Icon(Icons.logout),
-                      onPressed: () =>
-                          ref.read(authRepositoryProvider).signOut(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 32),
-                Text(l.adminCompanies, style: context.text.displayMedium),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  icon: const Icon(Icons.add_business_outlined),
-                  label: Text(l.adminNewCompany),
-                  onPressed: () => context.push('/new'),
-                ),
-                const SizedBox(height: 16),
-                ...switch (ref.watch(companiesProvider)) {
-                  AsyncValue(value: []) => [
-                    CenteredNotice(
-                      icon: Icons.business_outlined,
-                      title: l.adminNoCompanies,
-                      body: l.adminNoCompaniesBody,
-                    ),
-                  ],
-                  AsyncValue(:final value?) => [
-                    for (final c in value)
+      body: Backdrop(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSize.gutter),
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(child: AppMark(withName: true)),
+                      IconButton(
+                        tooltip: l.signOut,
+                        icon: const Icon(Icons.logout),
+                        onPressed: () =>
+                            ref.read(authRepositoryProvider).signOut(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  if (ref.watch(managerResetsProvider).value case final resets?
+                      when resets.isNotEmpty) ...[
+                    Text(l.resetRequests, style: context.text.headlineMedium),
+                    const SizedBox(height: 12),
+                    for (final user in resets)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: _CompanyTile(c),
+                        child: _ResetTile(user),
                       ),
+                    const SizedBox(height: 24),
                   ],
-                  AsyncError() => [ErrorNotice(AppFailure.unknown.message(l))],
-                  _ => const [Loading()],
-                },
-                const SizedBox(height: 32),
-                const LanguagePicker(),
-              ],
+                  Text(l.adminCompanies, style: context.text.displayMedium),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.add_business_outlined),
+                    label: Text(l.adminNewCompany),
+                    onPressed: () => context.push('/new'),
+                  ),
+                  const SizedBox(height: 16),
+                  ...switch (ref.watch(companiesProvider)) {
+                    AsyncValue(value: []) => [
+                      CenteredNotice(
+                        icon: Icons.business_outlined,
+                        title: l.adminNoCompanies,
+                        body: l.adminNoCompaniesBody,
+                      ),
+                    ],
+                    AsyncValue(:final value?) => [
+                      for (final c in value)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _CompanyTile(c),
+                        ),
+                    ],
+                    AsyncError() => [
+                      ErrorNotice(AppFailure.unknown.message(l)),
+                    ],
+                    _ => const [Loading()],
+                  },
+                  const SizedBox(height: 32),
+                  const LanguagePicker(),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Parolunu unudan rəhbər. Basanda onun hesabı açılır.
+class _ResetTile extends StatelessWidget {
+  const _ResetTile(this.user);
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    onTap: () => context.push('/c/${user.companyId}/users/${user.uid}'),
+    child: Row(
+      spacing: 16,
+      children: [
+        Icon(Icons.key_outlined, color: context.colors.accent),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(user.name, style: context.text.titleLarge),
+              Text(
+                '${user.username} · ${shortTime(context, user.resetAskedAt)}',
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Icon(Icons.chevron_right),
+      ],
+    ),
+  );
 }
 
 class _CompanyTile extends StatelessWidget {
@@ -147,7 +199,7 @@ class _NewCompanyScreenState extends ConsumerState<NewCompanyScreen>
   }
 
   Future<void> _create() async {
-    if (busy || !_form.currentState!.validate()) return;
+    if (busy || !validForm(_form)) return;
     final l = AppLocalizations.of(context);
     final code = _code.text.trim().toLowerCase();
     var login = '';

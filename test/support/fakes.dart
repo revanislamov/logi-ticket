@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:area_ticket/app.dart';
 import 'package:area_ticket/core/api/api_client.dart';
 import 'package:area_ticket/core/errors/app_failure.dart';
+import 'package:area_ticket/core/location/location.dart';
 import 'package:area_ticket/core/router/app_router.dart';
 import 'package:area_ticket/core/settings/locale_provider.dart';
 import 'package:area_ticket/features/auth/data/auth_repository.dart';
@@ -69,6 +70,7 @@ AppUser person(
   String? name,
   String? groupId,
   bool? canCreate,
+  DateTime? resetAskedAt,
 }) => AppUser(
   uid: 'uid-${level.name}',
   companyId: 'logi',
@@ -79,6 +81,7 @@ AppUser person(
   groupId: groupId,
   active: active,
   canCreate: canCreate ?? level != AccessLevel.worker,
+  resetAskedAt: resetAskedAt,
 );
 
 SignedIn signedIn(AccessLevel level, {bool? canCreate, String? groupId}) =>
@@ -179,6 +182,22 @@ class FakeUsers implements UsersRepository {
     String uid,
     String password,
   ) async => calls.add('password $uid $password');
+
+  @override
+  Future<void> askPasswordReset(String username) async {
+    if (failure case final failure?) throw failure;
+    calls.add('ask $username');
+  }
+
+  @override
+  Future<void> dismissReset(String companyId, String uid) async =>
+      calls.add('dismiss $companyId $uid');
+
+  @override
+  Stream<List<AppUser>> watchManagerResets() => Stream.value([
+    for (final u in users)
+      if (u.isManager && u.resetAskedAt != null) u,
+  ]);
 }
 
 class FakeTasks implements TasksRepository {
@@ -202,6 +221,12 @@ class FakeTasks implements TasksRepository {
 
   @override
   Stream<List<TaskEvent>> watchEvents(AppUser user, String id) => Stream.value([
+    TaskEvent(
+      type: 'inProgress',
+      by: 'uid-worker',
+      at: DateTime(2026, 12, 1, 10),
+      location: const SitePoint(lat: 40.4, lng: 49.8, accuracy: 12),
+    ),
     TaskEvent(type: 'created', by: 'uid-manager', at: DateTime(2026, 12, 1, 9)),
   ]);
 
@@ -233,9 +258,17 @@ class FakeTasks implements TasksRepository {
     TaskStatus status, {
     String note = '',
     List<Uint8List> photos = const [],
+    SitePoint? location,
   }) async {
     if (failure case final failure?) throw failure;
-    calls.add('$id ${status.name} $note'.trim());
+    calls.add(
+      [
+        id,
+        status.name,
+        if (note.isNotEmpty) note,
+        if (location != null) '@${location.lat}',
+      ].join(' '),
+    );
   }
 
   @override
@@ -245,27 +278,67 @@ class FakeTasks implements TasksRepository {
 
 class FakeChats implements ChatsRepository {
   final sent = <String>[];
+  final deleted = <String>[];
+
+  /// Söhbət hələ yaranmayıb: qayda oxumağa icazə vermir.
+  var missing = false;
+  void Function()? _created;
+  var messages = [
+    Message(
+      id: 'm1',
+      by: 'uid-worker',
+      text: 'Gəldim',
+      at: DateTime(2026, 12, 1, 10),
+    ),
+  ];
 
   @override
   Stream<ChatSummary?> watchGeneral(String companyId) => Stream.value(null);
 
   @override
   Stream<List<ChatSummary>> watchDirect(String companyId, String uid) =>
-      Stream.value(const []);
+      Stream.multi((c) {
+        void emit() => c.add([
+          if (!missing)
+            const ChatSummary(
+              id: 'dm_uid-manager_uid-worker',
+              lastText: 'Gəldim',
+              lastBy: 'uid-worker',
+            ),
+        ]);
+        _created = emit;
+        emit();
+      });
 
   @override
   Stream<List<Message>> watchMessages(String companyId, String chatId) =>
-      Stream.value([
-        Message(
-          by: 'uid-worker',
-          text: 'Gəldim',
-          at: DateTime(2026, 12, 1, 10),
-        ),
-      ]);
+      missing ? Stream.error(AppFailure.notAllowed) : Stream.value(messages);
 
   @override
-  Future<void> send(String chatId, String text, Uint8List? photo) async =>
-      sent.add('$chatId $text');
+  Future<void> send(String chatId, String text, Uint8List? photo) async {
+    sent.add('$chatId $text');
+    missing = false;
+    _created?.call();
+  }
+
+  @override
+  Future<void> delete(
+    String chatId,
+    List<String> messageIds, {
+    required bool forAll,
+  }) async => deleted.add(
+    '$chatId ${messageIds.join(',')} ${forAll ? 'hamı' : 'özüm'}',
+  );
+}
+
+class FakeLocation implements LocationSource {
+  AppFailure? failure;
+
+  @override
+  Future<SitePoint> current() async {
+    if (failure case final failure?) throw failure;
+    return const SitePoint(lat: 40.4, lng: 49.8, accuracy: 12);
+  }
 }
 
 class FakeCustomers implements CustomersRepository {
@@ -309,11 +382,19 @@ class FakeCompanies implements CompanyRepository {
     required List<NamedItem> groups,
     required List<NamedItem> jobTypes,
   }) async => calls.add(
-    'save $id $name ${[for (final j in jobTypes) j.name].join(',')}',
+    'save $id $name ${[for (final j in jobTypes) j.name].join(',')} '
+    '${roles.length}',
   );
 
   @override
-  Future<void> saveLogo(String id, Uint8List? logo) async {}
+  Future<Uint8List?> logoSource(String id) async => null;
+
+  @override
+  Future<void> saveLogo(
+    String id,
+    Uint8List? logo, {
+    Uint8List? source,
+  }) async => calls.add('logo ${logo == null ? 'silindi' : 'saxlandı'}');
 
   @override
   Future<String> create({
@@ -382,6 +463,7 @@ class Fakes {
   final chats = FakeChats();
   final customers = FakeCustomers();
   final companies = FakeCompanies();
+  final location = FakeLocation();
 }
 
 Future<void> pumpApp(
@@ -405,6 +487,7 @@ Future<void> pumpApp(
       customersRepositoryProvider.overrideWithValue(f.customers),
       companyRepositoryProvider.overrideWithValue(f.companies),
       inboxRepositoryProvider.overrideWithValue(f.inbox),
+      locationSourceProvider.overrideWithValue(f.location),
       apiClientProvider.overrideWithValue(FakeApi()),
       initialLanguageProvider.overrideWithValue(language),
     ],

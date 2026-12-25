@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/backdrop.dart';
 import '../../../core/widgets/floating_nav.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
@@ -21,8 +22,6 @@ class AppShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final company = ref.watch(currentCompanyProvider);
     final unreadTasks = ref.watch(unreadTasksProvider);
-    // Tapşırıq çatının mesajı tapşırığın öz səhifəsində görünür,
-    // buna baxmayaraq menyuda da sayılır ki, gözdən qaçmasın.
     final unreadChats = ref.watch(unreadChatsProvider).length;
     final tabs = [
       ('/', FloatingNavItem(Icons.confirmation_number_outlined, l.navTasks)),
@@ -39,49 +38,51 @@ class AppShell extends ConsumerWidget {
     final index = tabs.indexWhere((t) => t.$1 == location);
     return Scaffold(
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSize.gutter,
-                    12,
-                    AppSize.gutter,
-                    12,
-                  ),
-                  child: Row(
-                    spacing: 12,
-                    children: [
-                      if (company != null) CompanyLogo(companyId: company.id),
-                      Expanded(
-                        child: Text(
-                          company?.name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.titleMedium,
+      body: Backdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSize.gutter,
+                      12,
+                      AppSize.gutter,
+                      12,
+                    ),
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        if (company != null) CompanyLogo(companyId: company.id),
+                        Expanded(
+                          child: Text(
+                            company?.name ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.titleMedium,
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: l.inboxTitle,
-                        icon: Badge.count(
-                          count: unreadTasks,
-                          isLabelVisible: unreadTasks > 0,
-                          backgroundColor: context.colors.accent,
-                          textColor: context.colors.onAccent,
-                          child: const Icon(Icons.notifications_none),
+                        IconButton(
+                          tooltip: l.inboxTitle,
+                          icon: Badge.count(
+                            count: unreadTasks,
+                            isLabelVisible: unreadTasks > 0,
+                            backgroundColor: context.colors.accent,
+                            textColor: context.colors.onAccent,
+                            child: const Icon(Icons.notifications_none),
+                          ),
+                          onPressed: () => context.push('/inbox'),
                         ),
-                        onPressed: () => context.push('/inbox'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(child: child),
-              ],
+                  Expanded(child: child),
+                ],
+              ),
             ),
           ),
         ),

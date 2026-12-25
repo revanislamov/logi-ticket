@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/language_picker.dart';
 import '../../../core/widgets/page_frame.dart';
+import '../../../core/widgets/submit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../inbox/data/push.dart';
@@ -33,7 +34,7 @@ class MenuScreen extends ConsumerWidget {
     return ListView(
       padding: shellPadding,
       children: [
-        Text(user.name, style: context.text.displayMedium),
+        Text(user.name, style: context.text.headlineMedium),
         const SizedBox(height: 6),
         Text(
           [
@@ -46,43 +47,46 @@ class MenuScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        LayoutBuilder(
-          builder: (context, box) {
-            final columns = box.maxWidth >= 640 ? 4 : 2;
-            final width =
-                (box.maxWidth - (columns - 1) * AppSize.gap) / columns;
-            return Wrap(
-              spacing: AppSize.gap,
-              runSpacing: AppSize.gap,
+        if (sections.isNotEmpty)
+          Panel(
+            padding: EdgeInsets.zero,
+            child: Column(
               children: [
-                for (final (path, icon, label) in sections)
-                  SizedBox(
-                    width: width,
-                    child: Panel(
-                      onTap: () => context.push(path),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 20,
-                        children: [
-                          Icon(icon, size: 28, color: context.colors.accent),
-                          Text(label, style: context.text.titleMedium),
-                        ],
-                      ),
+                for (final (i, (path, icon, label)) in sections.indexed) ...[
+                  if (i > 0) const Divider(indent: 60),
+                  ListTile(
+                    minTileHeight: 60,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+                    leading: Icon(icon, color: context.colors.inkMuted),
+                    title: Text(label, style: context.text.titleMedium),
+                    trailing: Icon(
+                      Icons.chevron_right,
+                      color: context.colors.inkMuted,
                     ),
+                    onTap: () => context.push(path),
                   ),
+                ],
               ],
-            );
-          },
-        ),
+            ),
+          ),
         const SizedBox(height: AppSize.section),
-        Text(l.language, style: context.text.titleLarge),
+        Text(l.language, style: context.text.titleMedium),
         const SizedBox(height: 12),
         const LanguagePicker(),
         const SizedBox(height: AppSize.section),
         OutlinedButton.icon(
           icon: const Icon(Icons.logout),
           label: Text(l.signOut),
-          onPressed: () => ref.read(signOutProvider)(),
+          onPressed: () async {
+            final out = ref.read(signOutProvider);
+            final sure = await confirm(
+              context,
+              title: l.signOutAsk,
+              body: l.signOutHelp,
+              action: l.signOut,
+            );
+            if (sure) await out();
+          },
         ),
       ],
     );

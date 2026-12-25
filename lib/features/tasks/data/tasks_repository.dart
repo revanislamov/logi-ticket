@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/location/location.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/app_user.dart';
 import '../domain/task.dart';
@@ -24,6 +25,7 @@ abstract interface class TasksRepository {
     TaskStatus status, {
     String note,
     List<Uint8List> photos,
+    SitePoint? location,
   });
   Future<void> sendBack(String id, String note);
 }
@@ -178,11 +180,13 @@ class FirebaseTasksRepository implements TasksRepository {
     TaskStatus status, {
     String note = '',
     List<Uint8List> photos = const [],
+    SitePoint? location,
   }) => _api.call('setStatus', {
     'id': id,
     'status': status.name,
     'note': note,
     'photos': _encode(photos),
+    'location': location?.toJson(),
   });
 
   @override

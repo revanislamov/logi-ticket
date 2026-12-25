@@ -17,7 +17,10 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
-/** `POST /api/<əməliyyat>`, `Authorization: Bearer <Firebase ID token>`. */
+/**
+ * `POST /api/<əməliyyat>`, `Authorization: Bearer <Firebase ID token>`.
+ * Yalnız `open` işarəli əməliyyat girişsiz işləyir, ona `uid` əvəzinə `null` gedir.
+ */
 function createHandler(actions) {
   return async (req, res) => {
     const name = new URL(req.url, "http://local").pathname.replace(/^\/api\//, "");
@@ -37,8 +40,10 @@ function createHandler(actions) {
         throw error instanceof ApiError ? error : new ApiError(400, "invalid", "json");
       }
       ensureApp();
-      const uid = await identify((req.headers.authorization || "").replace(/^Bearer /, ""));
-      send(200, (await actions[name](uid, data)) || {});
+      const action = actions[name];
+      const uid = action.open
+        ? null : await identify((req.headers.authorization || "").replace(/^Bearer /, ""));
+      send(200, (await action(uid, data)) || {});
     } catch (error) {
       if (error instanceof ApiError) {
         send(error.status, { error: error.code, field: error.field });

@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/formats.dart';
-import '../../../core/widgets/page_frame.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../home/presentation/app_shell.dart';
 import '../../inbox/data/inbox_repository.dart';
+import '../../tasks/data/tasks_repository.dart';
 import '../../users/data/users_repository.dart';
 import '../data/chats_repository.dart';
 import '../domain/chat.dart';
@@ -42,9 +42,17 @@ class ChatsScreen extends ConsumerWidget {
         });
     final general = ref.watch(generalChatProvider).value;
 
+    // Son mesajı özündən silibsə, nə mətni, nə saatı görünür.
+    bool hidden(ChatSummary? chat) =>
+        chat == null ||
+        chat.lastBy.isEmpty ||
+        chat.lastHiddenFor.contains(me.uid);
+    String time(ChatSummary? chat) =>
+        hidden(chat) ? '' : shortTime(context, chat?.lastAt);
     String preview(ChatSummary? chat, String fallback) => switch (chat) {
       null => fallback,
-      ChatSummary(lastBy: '') => fallback,
+      _ when hidden(chat) => fallback,
+      ChatSummary(lastDeleted: true) => l.messageDeleted,
       ChatSummary(lastText: '') => l.photo,
       ChatSummary(:final lastText) => lastText,
     };
@@ -52,18 +60,20 @@ class ChatsScreen extends ConsumerWidget {
     return ListView(
       padding: shellPadding,
       children: [
-        Text(l.navChat, style: context.text.displayMedium),
-        const SizedBox(height: 20),
+        Text(l.navChat, style: context.text.headlineMedium),
+        const SizedBox(height: 12),
         _ChatTile(
           id: generalChatId,
           icon: Icons.groups_outlined,
           name: l.chatGeneral,
           preview: preview(general, l.chatGeneralHint),
-          time: general?.lastBy.isEmpty ?? true
-              ? ''
-              : shortTime(context, general?.lastAt),
+          time: time(general),
           unread: unread[generalChatId] ?? 0,
         ),
+        // Tapşırığın söhbəti öz içindədir, burada yalnız oxunmayanı çıxır.
+        for (final MapEntry(key: id, value: count) in unread.entries)
+          if (id != generalChatId && !id.startsWith('dm_'))
+            _TaskChatTile(id, count),
         for (final (:person, :chat) in people)
           _ChatTile(
             id: directChatId(me.uid, person.uid),
@@ -72,10 +82,31 @@ class ChatsScreen extends ConsumerWidget {
               chat,
               ref.watch(currentCompanyProvider)?.roleName(person.roleId) ?? '',
             ),
-            time: shortTime(context, chat?.lastAt),
+            time: time(chat),
             unread: unread[directChatId(me.uid, person.uid)] ?? 0,
           ),
       ],
+    );
+  }
+}
+
+class _TaskChatTile extends ConsumerWidget {
+  const _TaskChatTile(this.id, this.unread);
+
+  final String id;
+  final int unread;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final task = ref.watch(taskProvider(id)).value;
+    if (task == null) return const SizedBox.shrink();
+    return _ChatTile(
+      id: id,
+      icon: Icons.confirmation_number_outlined,
+      name: '№${task.number}: ${task.text}',
+      preview: AppLocalizations.of(context).noticeMessage,
+      time: '',
+      unread: unread,
     );
   }
 }
@@ -100,23 +131,23 @@ class _ChatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Panel(
-        padding: const EdgeInsets.all(14),
-        onTap: () => context.push('/chat/$id'),
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppSize.fieldRadius),
+      onTap: () => context.push('/chat/$id'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           spacing: 14,
           children: [
             CircleAvatar(
               radius: 24,
-              backgroundColor: icon == null ? c.surfaceHigh : c.accent,
+              backgroundColor: icon == null ? c.surfaceHigh : c.accentSoft,
               child: icon == null
                   ? Text(
                       name.characters.first.toUpperCase(),
                       style: context.text.titleLarge,
                     )
-                  : Icon(icon, color: c.onAccent),
+                  : Icon(icon, color: c.onAccentSoft),
             ),
             Expanded(
               child: Column(

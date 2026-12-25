@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/page_frame.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/task_status.dart';
 
@@ -56,19 +58,49 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
+/// Tapşırıq silinib, başqasına verilib və ya internet yoxdur.
+class TaskMissing extends StatelessWidget {
+  const TaskMissing({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return PageFrame(
+      title: '',
+      fallback: '/',
+      child: CenteredNotice(
+        icon: Icons.search_off,
+        title: l.taskMissingTitle,
+        body: l.taskMissingBody,
+      ),
+    );
+  }
+}
+
 /// Kiçik ikon və mətn: ünvan, müştəri, vaxt.
 class IconLine extends StatelessWidget {
-  const IconLine(this.icon, this.text, {this.color, this.maxLines, super.key});
+  const IconLine(
+    this.icon,
+    this.text, {
+    this.color,
+    this.maxLines,
+    this.shrink = false,
+    super.key,
+  });
 
   final IconData icon;
   final String text;
   final Color? color;
   final int? maxLines;
 
+  /// Yalnız mətn qədər yer tutur (mesaj qutusunda).
+  final bool shrink;
+
   @override
   Widget build(BuildContext context) {
     final tint = color ?? context.colors.inkMuted;
     return Row(
+      mainAxisSize: shrink ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
@@ -76,7 +108,8 @@ class IconLine extends StatelessWidget {
           padding: const EdgeInsets.only(top: 1),
           child: Icon(icon, size: 18, color: tint),
         ),
-        Expanded(
+        Flexible(
+          fit: shrink ? FlexFit.loose : FlexFit.tight,
           child: Text(
             text,
             maxLines: maxLines,

@@ -29,7 +29,16 @@
   "signOut": "Çıxış",
   "loginTitle": "Daxil ol",
   "loginAction": "Daxil ol",
-  "loginHelp": "Hesabı şirkətinin rəhbəri açır. Parolu unutmusansa, ondan yenisini istə.",
+  "loginHelp": "Hesabı şirkətinin rəhbəri açır.",
+  "loginForgot": "Parolu unutdum",
+  "forgotTitle": "Yeni parol istə",
+  "forgotBody": "İşçinin sorğusu şirkətinin rəhbərinə, rəhbərin sorğusu Area Ticket-ə gedir. Yeni parolu sənə onlar deyəcək.",
+  "forgotSend": "Sorğu göndər",
+  "forgotSent": "Sorğu göndərildi",
+  "resetWaiting": "Parol istəyir",
+  "resetRequests": "Parol sorğuları",
+  "resetHelp": "Yeni parol istəyib. Əvvəl tanıdığın nömrəyə zəng edib özü olduğunu yoxla, sonra aşağıda yeni parol yaz.",
+  "resetDismiss": "Sorğunu bağla",
   "loginUsernameHint": "Məsələn: elvin.logi",
   "noAccessTitle": "Hesabın bağlıdır",
   "noAccessBody": "Tətbiqə giriş icazən yoxdur. Səhv olduğunu düşünürsənsə, rəhbərinə de.",
@@ -62,28 +71,11 @@
   "fieldCustomerName": "Müştərinin adı",
   "fieldPhone": "Telefon",
   "fieldAddress": "Ünvan",
-  "fieldCreatedBy": "Yaradan",
-  "homeGreeting": "Salam, {name}",
-  "@homeGreeting": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeCount": "{count, plural, =0{Açıq tapşırıq yoxdur} other{{count} açıq tapşırıq}}",
-  "@homeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "filterOpen": "Açıq ({count})",
   "@filterOpen": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -91,7 +83,7 @@
   "@filterBlocked": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -338,10 +330,79 @@
   "errorInUse": "Bu rol və ya qrup işçilərdə istifadə olunur. Əvvəl işçiləri dəyiş.",
   "errorChanged": "Tapşırıq artıq dəyişib. Son vəziyyətə bax.",
   "errorBadPhoto": "Şəkil alınmadı. JPEG və ya PNG seç, icazəni yoxla.",
-  "errorBadLogo": "Loqo JPEG və ya PNG olmalı, 150 KB-dan kiçik olmalıdır.",
+  "errorBadLogo": "Şəkil açılmadı. JPEG və ya PNG seç.",
   "errorNotAllowed": "Bunu etməyə icazən yoxdur.",
   "errorInvalidInput": "Məlumatı yoxla: sahələrdən biri düzgün deyil.",
   "errorNotAvailable": "Server hələ qoşulmayıb.",
   "errorCannotOpen": "Bu cihazda açılmadı.",
-  "errorUnknown": "Alınmadı. Yenidən cəhd et."
+  "errorUnknown": "Alınmadı. Yenidən cəhd et.",
+  "arrivalTitle": "Əraziyə çatdın?",
+  "arrivalHelp": "Şəkil çək və ya olduğun yeri göndər. Biri bəsdir.",
+  "arrivalLocate": "Yerimi göndər",
+  "arrivalLocating": "Yer axtarılır…",
+  "arrivalLocated": "Yer götürüldü, ±{meters} m",
+  "@arrivalLocated": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalRequired": "Başlamaq üçün şəkil və ya yer əlavə et.",
+  "eventLocation": "Yerə bax (±{meters} m)",
+  "@eventLocation": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "messageCopy": "Kopyala",
+  "messageCopied": "Kopyalandı",
+  "messageDeleted": "Mesaj silindi",
+  "errorLocationDenied": "Yer icazəsi verilməyib. Ayarlardan icazə ver və ya şəkil çək.",
+  "errorLocationOff": "Yer tapılmadı. Telefonda yeri (GPS) aç və ya şəkil çək.",
+  "messagesSelected": "{count} seçildi",
+  "messageDeleteAsk": "{count, plural, =1{Mesaj silinsin?} other{{count} mesaj silinsin?}}",
+  "@messagesSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@messageDeleteAsk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageDeleteAll": "Hamıdan sil",
+  "messageDeleteMine": "Məndən sil",
+  "messageGone": "Bu mesaj silindi",
+  "messageGoneMine": "Bu mesajı sildin",
+  "messageGoneBy": "{name} bu mesajı sildi",
+  "@messageGoneBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "logoAdjust": "Yerini düzəlt",
+  "logoEditTitle": "Loqonu yerləşdir",
+  "logoEditHelp": "Loqonu barmaqla və ya siçanla sürüşdür, xətlə böyüt.",
+  "logoFrame": "Loqonun çərçivəsi",
+  "logoZoom": "Böyütmə",
+  "logoCenter": "Ortala",
+  "logoGround": "Fon",
+  "logoGroundLight": "Ağ",
+  "logoGroundDark": "Tünd",
+  "logoPreview": "Tətbiqdə belə görünəcək",
+  "logoRemoveAsk": "Loqo silinsin?",
+  "signOutAsk": "Hesabdan çıxırsan?",
+  "signOutHelp": "Yenidən girmək üçün parol lazım olacaq.",
+  "searchEmpty": "Heç nə tapılmadı",
+  "chatTask": "Tapşırıq söhbəti"
 }

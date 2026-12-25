@@ -61,6 +61,9 @@ class HttpApiClient implements ApiClient {
       throw AppFailure.offline;
     } on http.ClientException {
       throw AppFailure.offline;
+    } on Exception {
+      // Qırılan TLS və DNS xətaları `ClientException` deyil.
+      throw AppFailure.offline;
     }
     Object? body;
     try {

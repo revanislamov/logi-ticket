@@ -17,6 +17,14 @@ abstract final class Validators {
         : l.fieldUsernameError;
   }
 
+  /// Tam giriş adı: ad, nöqtə və şirkətin kodu.
+  static String? fullLogin(AppLocalizations l, String? value) {
+    final v = value?.trim().toLowerCase() ?? '';
+    return v.length >= 2 && v.length <= 47 && _login.hasMatch(v)
+        ? null
+        : l.fieldUsernameError;
+  }
+
   static String? code(AppLocalizations l, String? value) =>
       _code.hasMatch(value?.trim().toLowerCase() ?? '')
       ? null

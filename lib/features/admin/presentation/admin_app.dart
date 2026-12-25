@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
+import '../../../core/errors/app_failure.dart';
+import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_frame.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../auth/presentation/no_access_screen.dart';
@@ -26,12 +29,21 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
   Widget withCompany(GoRouterState state, Widget Function(Company) build) =>
       Consumer(
         builder: (context, ref, _) {
-          final company = ref
-              .watch(companyProvider(state.pathParameters['cid']!))
-              .value;
-          return company == null
-              ? const PageFrame(title: '', fallback: '/', child: Loading())
-              : build(company);
+          final loaded = ref.watch(
+            companyProvider(state.pathParameters['cid']!),
+          );
+          if (loaded.value case final company?) return build(company);
+          final error = loaded.error ?? AppFailure.notAvailable;
+          return PageFrame(
+            title: '',
+            fallback: '/',
+            child: loaded.isLoading
+                ? const Loading()
+                : ErrorNotice(
+                    AppFailure.ofRead(error)
+                        .message(AppLocalizations.of(context)),
+                  ),
+          );
         },
       );
 

@@ -77,10 +77,23 @@ function photos(data, key, max) {
   return value.map((item) => image(item, key, MAX_PHOTO));
 }
 
+/** Telefonun verdiyi yer: enlik, uzunluq və metrlə dəqiqlik. */
+function optionalLocation(data, key) {
+  if (!has(data, key)) return null;
+  const value = data[key];
+  if (typeof value !== "object" || Array.isArray(value)) throw invalid(key);
+  const limits = { lat: [-90, 90], lng: [-180, 180], accuracy: [0, 1e6] };
+  if (Object.keys(value).some((name) => !Object.hasOwn(limits, name))) throw invalid(key);
+  for (const [name, [min, max]] of Object.entries(limits)) {
+    if (!Number.isFinite(value[name]) || value[name] < min || value[name] > max) throw invalid(key);
+  }
+  return { lat: value.lat, lng: value.lng, accuracy: Math.round(value.accuracy) };
+}
+
 /** Xəritədən yalnız öz açarını oxuyur ("constructor" kimi adlar keçmir). */
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : undefined);
 
 module.exports = {
   own, has, body, text, id, optionalId, idList, bool, optionalBool, oneOf, password, optionalTime,
-  image, photos, MAX_PHOTO, MAX_LOGO,
+  optionalLocation, image, photos, MAX_PHOTO, MAX_LOGO,
 };

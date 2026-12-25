@@ -2,12 +2,21 @@
 //   scripts/test-e2e.sh
 import 'package:area_ticket/app.dart';
 import 'package:area_ticket/core/firebase/firebase_bootstrap.dart';
+import 'package:area_ticket/core/location/location.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _password = String.fromEnvironment('TEST_USER_PASSWORD');
+
+class _FixedLocation implements LocationSource {
+  const _FixedLocation();
+
+  @override
+  Future<SitePoint> current() async =>
+      const SitePoint(lat: 40.3777, lng: 49.892, accuracy: 12);
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +25,15 @@ void main() {
     final text = 'Sınaq ${DateTime.now().millisecondsSinceEpoch}';
 
     await bootstrapFirebase();
-    await tester.pumpWidget(const ProviderScope(child: AreaTicketApp()));
+    // Telefonun icazə pəncərəsi testdən basılmır, ona görə yer sabitdir.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          locationSourceProvider.overrideWithValue(const _FixedLocation()),
+        ],
+        child: const AreaTicketApp(),
+      ),
+    );
 
     final fields = find.byType(TextFormField);
 
@@ -51,15 +68,14 @@ void main() {
     Future<void> logout() async {
       await tap(find.byIcon(Icons.grid_view_outlined));
       await tap(find.text('Çıxış'));
+      await tap(find.widgetWithText(FilledButton, 'Çıxış'));
       await waitFor(find.text('Parol'));
     }
 
     // Əvvəlki sessiya qalıbsa, çıx.
     await waitFor(
       find.byWidgetPredicate(
-        (w) =>
-            w is Text &&
-            (w.data == 'Parol' || (w.data?.startsWith('Salam, ') ?? false)),
+        (w) => w is Text && (w.data == 'Parol' || w.data == 'Bitmiş'),
       ),
     );
     if (find.text('Parol').evaluate().isEmpty) await logout();
@@ -67,7 +83,7 @@ void main() {
     await login('mudir.logi', 'yanlis-parol');
     await waitFor(find.text('İstifadəçi adı və ya parol səhvdir.'));
     await login('mudir.logi', _password);
-    await tap(find.text('Yeni tapşırıq'));
+    await tap(find.byTooltip('Yeni tapşırıq'));
     await waitFor(find.text('Tapşırığı göndər'));
     await tester.enterText(fields.first, text);
     await tap(find.text('Orxan Hüseynov'));
@@ -76,7 +92,7 @@ void main() {
     await logout();
 
     await login('texnik.logi', _password);
-    await waitFor(find.text('Salam, Orxan Hüseynov'));
+    await waitFor(find.textContaining('№'));
     await tester.scrollUntilVisible(
       find.text(text),
       200,
@@ -85,6 +101,9 @@ void main() {
     await tap(find.text(text));
     await tap(find.text('Ofisdən çıxdım'));
     await tap(find.text('Başladım'));
+    await tap(find.text('Yerimi göndər'));
+    await waitFor(find.text('Yer götürüldü, ±12 m'));
+    await tap(find.widgetWithText(FilledButton, 'Başladım').last);
     await tap(find.widgetWithText(FilledButton, 'Bitdi'));
     await waitFor(find.text('Bitir və göndər'));
     await tester.enterText(fields.last, 'Sınaq qeydi');

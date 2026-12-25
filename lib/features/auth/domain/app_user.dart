@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
 
 import '../../company/domain/company.dart';
@@ -15,6 +16,7 @@ class AppUser {
     this.groupId,
     this.canCreate = false,
     this.createOverride,
+    this.resetAskedAt,
   });
 
   /// Natamam və ya tanınmayan sənəd üçün `null` qaytarır.
@@ -40,6 +42,10 @@ class AppUser {
             groupId: data['groupId'] as String?,
             canCreate: data['canCreate'] == true,
             createOverride: data['createOverride'] as bool?,
+            resetAskedAt: switch (data['resetAskedAt']) {
+              final Timestamp t => t.toDate(),
+              _ => null,
+            },
           ),
         _ => null,
       };
@@ -60,6 +66,9 @@ class AppUser {
   /// İşçiyə ayrıca verilmiş icazə, `null` olanda rolunki keçir.
   final bool? createOverride;
   final bool active;
+
+  /// Parolunu unudub yeni parol istəyib. Sorğu yoxdursa `null`.
+  final DateTime? resetAskedAt;
 
   bool get isManager => level == AccessLevel.manager;
   bool get seesReports => isManager || level == AccessLevel.lead;

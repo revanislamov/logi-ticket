@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -12,7 +14,7 @@ class FloatingNavItem {
   final int badge;
 }
 
-/// Üzən alt menyu. Aktiv bənd limon kapsuldur və adını göstərir.
+/// Üzən şəffaf alt menyu, arxasından keçən siyahı bulanıq görünür. Aktiv bənd sakit limon kapsuldur və adını göstərir.
 class FloatingNav extends StatelessWidget {
   const FloatingNav({
     required this.items,
@@ -31,10 +33,9 @@ class FloatingNav extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220);
-    return Material(
-      color: c.surfaceHigh,
-      elevation: 6,
-      shape: const StadiumBorder(),
+    final bar = Material(
+      color: c.nav,
+      shape: StadiumBorder(side: BorderSide(color: c.edge)),
       child: Padding(
         padding: const EdgeInsets.all(6),
         child: Row(
@@ -52,7 +53,7 @@ class FloatingNav extends StatelessWidget {
                       : item.label,
                   excludeSemantics: true,
                   child: Material(
-                    color: i == index ? c.accent : c.surfaceHigh,
+                    color: i == index ? c.accentSoft : Colors.transparent,
                     shape: const StadiumBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -77,13 +78,11 @@ class FloatingNav extends StatelessWidget {
                                 Badge.count(
                                   count: item.badge,
                                   isLabelVisible: item.badge > 0,
-                                  backgroundColor: i == index
-                                      ? c.onAccent
-                                      : c.accent,
-                                  textColor: i == index ? c.accent : c.onAccent,
+                                  backgroundColor: c.accent,
+                                  textColor: c.onAccent,
                                   child: Icon(
                                     item.icon,
-                                    color: i == index ? c.onAccent : c.ink,
+                                    color: i == index ? c.onAccentSoft : c.ink,
                                   ),
                                 ),
                                 if (i == index)
@@ -93,7 +92,7 @@ class FloatingNav extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: context.text.labelMedium!.copyWith(
-                                        color: c.onAccent,
+                                        color: c.onAccentSoft,
                                       ),
                                     ),
                                   ),
@@ -108,6 +107,13 @@ class FloatingNav extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+    return ClipPath(
+      clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: bar,
       ),
     );
   }

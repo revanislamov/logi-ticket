@@ -27,6 +27,9 @@ class TasksScreen extends ConsumerStatefulWidget {
 class _TasksScreenState extends ConsumerState<TasksScreen> {
   var _filter = _Filter.open;
 
+  /// `null`: axtarış sahəsi bağlıdır.
+  String? _query;
+
   /// Təcili və gecikmiş işlər yuxarıda, sonra son tarixi yaxın olan.
   static List<Task> _ordered(List<Task> tasks) {
     final now = DateTime.now();
@@ -45,7 +48,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider);
     final open = ref.watch(tasksProvider(true));
-    final shown = _filter == _Filter.done
+    final picked = _filter == _Filter.done
         ? ref.watch(tasksProvider(false))
         : open.whenData(
             (tasks) => _filter == _Filter.open
@@ -55,9 +58,18 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       if (t.status == TaskStatus.blocked) t,
                   ],
           );
-    final count = open.value?.length ?? 0;
-    final blocked =
-        open.value?.where((t) => t.status == TaskStatus.blocked).length ?? 0;
+    final query = _query ?? '';
+    final shown = picked.whenData(
+      (tasks) => [
+        for (final t in tasks)
+          if (t.matches(query)) t,
+      ],
+    );
+    // Yüklənənə qədər say bilinmir, sıfır yazılmır.
+    String countOf(bool Function(Task) test) =>
+        open.value?.where(test).length.toString() ?? '…';
+    final count = countOf((_) => true);
+    final blocked = countOf((t) => t.status == TaskStatus.blocked);
 
     return CustomScrollView(
       slivers: [
@@ -66,29 +78,53 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             AppSize.gutter,
             8,
             AppSize.gutter,
-            20,
+            16,
           ),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l.homeGreeting(user?.name ?? ''),
-                  style: context.text.bodyLarge!.copyWith(
-                    color: context.colors.inkMuted,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.navTasks,
+                        style: context.text.headlineMedium,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: _query == null ? l.search : l.close,
+                      icon: Icon(_query == null ? Icons.search : Icons.close),
+                      onPressed: () =>
+                          setState(() => _query = _query == null ? '' : null),
+                    ),
+                    if (user?.canCreate ?? false) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        tooltip: l.taskNew,
+                        icon: const Icon(Icons.add),
+                        style: IconButton.styleFrom(
+                          backgroundColor: context.colors.accent,
+                          foregroundColor: context.colors.onAccent,
+                        ),
+                        onPressed: () => context.push('/tasks/new'),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(l.homeCount(count), style: context.text.displayMedium),
-                if (user?.canCreate ?? false) ...[
-                  const SizedBox(height: 20),
-                  FilledButton.icon(
-                    icon: const Icon(Icons.add),
-                    label: Text(l.taskNew),
-                    onPressed: () => context.push('/tasks/new'),
+                if (_query != null) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    autofocus: true,
+                    style: context.text.bodyLarge,
+                    decoration: InputDecoration(
+                      labelText: l.search,
+                      prefixIcon: const Icon(Icons.search),
+                    ),
+                    onChanged: (v) => setState(() => _query = v),
                   ),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -114,8 +150,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           AsyncValue(value: []) => SliverToBoxAdapter(
             child: CenteredNotice(
               icon: Icons.checklist,
-              title: l.tasksEmptyTitle,
-              body: _filter == _Filter.open
+              title: query.isEmpty ? l.tasksEmptyTitle : l.searchEmpty,
+              body: query.isNotEmpty
+                  ? ''
+                  : _filter == _Filter.open
                   ? l.tasksEmptyBody
                   : l.tasksEmptyFilter,
             ),

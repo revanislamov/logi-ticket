@@ -85,14 +85,14 @@ async function parseTask(actor, data, people) {
   return fields;
 }
 
-function addEvent(tx, ref, uid, { type, note = "", photos = [] }) {
+function addEvent(tx, ref, uid, { type, note = "", photos = [], location = null }) {
   const event = ref.collection("events").doc();
   const photoIds = photos.map((bytes) => {
     const photo = ref.collection("photos").doc();
     tx.create(photo, { data: bytes, by: uid, at: now(), eventId: event.id });
     return photo.id;
   });
-  tx.create(event, { type, note, photoIds, by: uid, at: now() });
+  tx.create(event, { type, note, photoIds, location, by: uid, at: now() });
 }
 
 async function createTask(uid, data) {
@@ -164,12 +164,15 @@ async function updateTask(uid, data) {
 }
 
 async function setStatus(uid, data) {
-  v.body(data, ["id", "status", "note", "photos"]);
+  v.body(data, ["id", "status", "note", "photos", "location"]);
   const actor = await member(uid);
   const status = v.oneOf(data, "status", ["onWay", "inProgress", "done", "blocked"]);
   // Bitmədisə, səbəb məcburidir. Bitdidə qeyd və şəkil istəyə bağlıdır.
   const note = v.text(data, "note", { min: status === "blocked" ? 1 : 0, max: 2000 });
   const photos = v.photos(data, "photos", MAX_PHOTOS);
+  const location = v.optionalLocation(data, "location");
+  // Yer yalnız işə başlayanda, bir dəfə göndərilir.
+  if (location && status !== "inProgress") throw invalid("location");
   const ref = taskRef(actor.companyId, v.id(data, "id"));
   const task = await db().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -177,13 +180,16 @@ async function setStatus(uid, data) {
     const old = snap.data();
     if (!canWork(actor.user, uid, old)) throw denied();
     if (!STEPS[old.status].includes(status)) throw new ApiError(409, "step");
+    // Əraziyə çatdığını şəkil və ya yer göstərir. "Davam et" üçün təkrar lazım deyil.
+    const arriving = status === "inProgress" && old.status !== "blocked";
+    if (arriving && photos.length === 0 && !location) throw invalid("arrival");
     tx.update(ref, {
       status, open: status !== "done", updatedAt: now(), lastNote: note,
       ...(status === "onWay" && { leftAt: now() }),
       ...(status === "inProgress" && !old.startedAt && { startedAt: now() }),
       ...(status === "done" && { doneAt: now(), doneBy: uid }),
     });
-    addEvent(tx, ref, uid, { type: status, note, photos });
+    addEvent(tx, ref, uid, { type: status, note, photos, location });
     return old;
   });
   const people = await peopleOf(actor.companyId);

@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/busy_button.dart';
 import '../../../core/widgets/formats.dart';
-import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/open_link.dart';
 import '../../../core/widgets/page_frame.dart';
 import '../../../core/widgets/photos.dart';
 import '../../../core/widgets/submit.dart';
@@ -21,6 +20,7 @@ import '../../users/data/users_repository.dart';
 import '../data/tasks_repository.dart';
 import '../domain/task.dart';
 import '../domain/task_status.dart';
+import 'arrival_sheet.dart';
 import 'note_sheet.dart';
 import 'task_card.dart';
 import 'task_visuals.dart';
@@ -41,15 +41,7 @@ class TaskScreen extends ConsumerWidget {
     final value = task.value;
     // İş başqasına veriləndə server oxumağa icazə vermir.
     if (value == null) {
-      return PageFrame(
-        title: '',
-        fallback: '/',
-        child: CenteredNotice(
-          icon: Icons.search_off,
-          title: l.taskMissingTitle,
-          body: l.taskMissingBody,
-        ),
-      );
+      return const TaskMissing();
     }
     final unread = ref.watch(unreadChatsProvider)[id] ?? 0;
     final canWork = value.canWork(user);
@@ -76,7 +68,7 @@ class TaskScreen extends ConsumerWidget {
           ),
         ],
         bottom: canWork && value.isOpen
-            ? _Steps(value)
+            ? _Steps(value, own: value.isFor(user))
             : (!value.isOpen && value.canEdit(user) ? _SendBack(value) : null),
         child: _Details(value),
       ),
@@ -119,61 +111,60 @@ class _Details extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 16),
-        SelectionArea(child: Text(task.text, style: context.text.titleLarge)),
-        const SizedBox(height: 20),
-        Panel(
+        SelectionArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
             children: [
-              if (task.jobType.isNotEmpty)
-                _Fact(l.fieldJobType, Text(task.jobType)),
-              if (task.customerName.isNotEmpty)
-                _Fact(l.fieldCustomer, Text(task.customerName)),
-              _Fact(l.fieldAssignees, Text(teamLabel(ref, l, task))),
-              if (task.dueAt case final due?)
-                _Fact(
-                  l.fieldDue,
-                  Text(
-                    shortTime(context, due),
-                    style: late ? TextStyle(color: c.danger) : null,
+              Text(task.text, style: context.text.titleSmall),
+              const SizedBox(height: 20),
+              for (final (label, value) in [
+                (l.fieldDue, shortTime(context, task.dueAt)),
+                (l.fieldCustomer, task.customerName),
+                (l.fieldAddress, task.address),
+                (l.fieldPhone, task.phone),
+                (l.fieldJobType, task.jobType),
+                (
+                  l.fieldAssignees,
+                  onlyMine(ref, task) ? '' : teamLabel(ref, l, task),
+                ),
+              ])
+                if (value.isNotEmpty)
+                  _Fact(
+                    label,
+                    value,
+                    color: late && label == l.fieldDue ? c.danger : null,
                   ),
-                ),
-              _Fact(
-                l.fieldCreatedBy,
-                Text(
-                  '${ref.watch(userNameProvider(task.createdBy))}, '
-                  '${shortTime(context, task.createdAt)}',
-                ),
-              ),
             ],
           ),
         ),
         if (task.phone.isNotEmpty || task.address.isNotEmpty) ...[
-          const SizedBox(height: AppSize.gap),
-          if (task.address.isNotEmpty)
-            _Link(
-              icon: Icons.map_outlined,
-              title: task.address,
-              hint: l.openMap,
-              uri: Uri.https('www.google.com', '/maps/search/', {
-                'api': '1',
-                'query': task.address,
-              }),
-            ),
-          if (task.phone.isNotEmpty)
-            _Link(
-              icon: Icons.call_outlined,
-              title: task.phone,
-              hint: l.callCustomer,
-              uri: Uri(
-                scheme: 'tel',
-                path: task.phone.replaceAll(RegExp(r'[^\d+]'), ''),
-              ),
-            ),
+          const SizedBox(height: 8),
+          Row(
+            spacing: AppSize.gap,
+            children: [
+              if (task.address.isNotEmpty)
+                _Link(
+                  icon: Icons.map_outlined,
+                  label: l.openMap,
+                  uri: Uri.https('www.google.com', '/maps/search/', {
+                    'api': '1',
+                    'query': task.address,
+                  }),
+                ),
+              if (task.phone.isNotEmpty)
+                _Link(
+                  icon: Icons.call_outlined,
+                  label: l.callCustomer,
+                  uri: Uri(
+                    scheme: 'tel',
+                    path: task.phone.replaceAll(RegExp(r'[^\d+]'), ''),
+                  ),
+                ),
+            ],
+          ),
         ],
         const SizedBox(height: AppSize.section),
-        Text(l.taskHistory, style: context.text.headlineMedium),
+        Text(l.taskHistory, style: context.text.titleLarge),
         const SizedBox(height: 16),
         for (final (i, event) in events.indexed)
           _EventRow(task.id, event, last: i == events.length - 1),
@@ -182,79 +173,61 @@ class _Details extends ConsumerWidget {
   }
 }
 
+/// Bir sətir məlumat: solda adı, sağda özü.
 class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value);
+  const _Fact(this.label, this.value, {this.color});
 
   final String label;
-  final Widget value;
+  final String value;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 2,
-    children: [
-      Text(
-        label,
-        style: context.text.labelSmall!.copyWith(
-          color: context.colors.inkMuted,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.inkMuted,
+            ),
+          ),
         ),
-      ),
-      DefaultTextStyle.merge(style: context.text.titleMedium, child: value),
-    ],
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            style: context.text.bodyMedium!.copyWith(color: color),
+          ),
+        ),
+      ],
+    ),
   );
 }
 
 class _Link extends StatelessWidget {
-  const _Link({
-    required this.icon,
-    required this.title,
-    required this.hint,
-    required this.uri,
-  });
+  const _Link({required this.icon, required this.label, required this.uri});
 
   final IconData icon;
-  final String title;
-  final String hint;
+  final String label;
   final Uri uri;
 
-  Future<void> _open(BuildContext context) async {
-    final failed = AppLocalizations.of(context).errorCannotOpen;
-    var opened = false;
-    try {
-      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on Exception {
-      opened = false;
-    }
-    if (!opened && context.mounted) showNote(context, failed);
-  }
-
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      onTap: () => _open(context),
-      child: Row(
-        spacing: 14,
-        children: [
-          Icon(icon, color: context.colors.accent),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: context.text.titleMedium),
-                Text(
-                  hint,
-                  style: context.text.bodyMedium!.copyWith(
-                    color: context.colors.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right),
-        ],
+  Widget build(BuildContext context) => Expanded(
+    child: OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, AppSize.touch),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        textStyle: context.text.labelMedium,
+        iconSize: 22,
       ),
+      icon: Icon(icon),
+      label: Text(label),
+      onPressed: () => openLink(context, uri),
     ),
   );
 }
@@ -321,6 +294,15 @@ class _EventRow extends ConsumerWidget {
                         ],
                       ),
                     ),
+                  if (event.location case final location?)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.only(right: 12),
+                      ),
+                      icon: const Icon(Icons.place_outlined),
+                      label: Text(l.eventLocation(location.accuracy.round())),
+                      onPressed: () => openLink(context, location.mapUri),
+                    ),
                 ],
               ),
             ),
@@ -359,9 +341,12 @@ class _Photo extends ConsumerWidget {
 
 /// Növbəti addımın iri düyməsi.
 class _Steps extends ConsumerStatefulWidget {
-  const _Steps(this.task);
+  const _Steps(this.task, {required this.own});
 
   final Task task;
+
+  /// Rəhbər başqasının işini də irəli apara bilir, amma düymə parlaq deyil.
+  final bool own;
 
   @override
   ConsumerState<_Steps> createState() => _StepsState();
@@ -394,8 +379,25 @@ class _StepsState extends ConsumerState<_Steps> with Submitting {
     );
   }
 
-  Widget _primary(TaskStatus next, String label) =>
-      BusyButton(label: label, busy: busy, onPressed: () => _go(next));
+  Future<void> _start() => showArrivalSheet(
+    context,
+    onSubmit: (photos, location) => ref
+        .read(tasksRepositoryProvider)
+        .setStatus(
+          widget.task.id,
+          TaskStatus.inProgress,
+          photos: photos,
+          location: location,
+        ),
+  );
+
+  Widget _primary(TaskStatus next, String label) => widget.own
+      ? BusyButton(label: label, busy: busy, onPressed: () => _go(next))
+      : _open(label, busy ? null : () => _go(next));
+
+  Widget _open(String label, VoidCallback? onPressed) => widget.own
+      ? FilledButton(onPressed: onPressed, child: Text(label))
+      : OutlinedButton(onPressed: onPressed, child: Text(label));
 
   Widget _notDone(AppLocalizations l) => OutlinedButton(
     onPressed: busy ? null : () => unawaited(_close(TaskStatus.blocked)),
@@ -412,14 +414,11 @@ class _StepsState extends ConsumerState<_Steps> with Submitting {
       ),
       TaskStatus.onWay => (
         _notDone(l),
-        _primary(TaskStatus.inProgress, l.actionStart),
+        _open(l.actionStart, () => unawaited(_start())),
       ),
       TaskStatus.inProgress => (
         _notDone(l),
-        FilledButton(
-          onPressed: () => unawaited(_close(TaskStatus.done)),
-          child: Text(l.actionFinish),
-        ),
+        _open(l.actionFinish, () => unawaited(_close(TaskStatus.done))),
       ),
       TaskStatus.blocked => (
         null,

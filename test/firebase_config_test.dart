@@ -7,9 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 // fərqlənsə, release "duplicate-app" xətası ilə açılış ekranında qalır.
 void main() {
   test('Android-in Firebase dəyərləri Dart ilə eynidir', () {
-    final xml = File(
-      'android/app/src/release/res/values/firebase.xml',
-    ).readAsStringSync();
+    final xml = File('android/app/src/release/res/values/firebase.xml')
+        .readAsStringSync();
     String? value(String name) =>
         RegExp('name="$name"[^>]*>([^<]*)<').firstMatch(xml)?.group(1);
 

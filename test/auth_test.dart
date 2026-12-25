@@ -102,7 +102,7 @@ void main() {
     f.auth.failure = null;
     await tester.tap(_loginButton);
     await tester.pumpAndSettle();
-    expect(find.text('1 açıq tapşırıq'), findsOneWidget);
+    expect(find.text('Açıq (1)'), findsOneWidget);
   });
 
   testWidgets('giriş gedərkən düymə ikinci dəfə işləmir', (tester) async {
@@ -139,5 +139,22 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Войти'), findsOneWidget);
     await tapVisible(tester, find.text('English'));
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+  });
+
+  testWidgets('parolu unudan sorğu göndərir, xətada mətn itmir', (
+    tester,
+  ) async {
+    final f = Fakes(FakeAuth())..users.failure = AppFailure.offline;
+    await pumpApp(tester, f);
+    await tester.enterText(field('İstifadəçi adı'), 'mudir.logi');
+    await tapVisible(tester, find.text('Parolu unutdum'));
+    expect(find.text('mudir.logi'), findsNWidgets(2));
+    await tapVisible(tester, find.text('Sorğu göndər'));
+    expect(find.textContaining('İnternet yoxdur'), findsOneWidget);
+    expect(f.users.calls, isEmpty);
+    f.users.failure = null;
+    await tapVisible(tester, find.text('Sorğu göndər'));
+    expect(f.users.calls, ['ask mudir.logi']);
+    expect(find.text('Sorğu göndərildi'), findsOneWidget);
   });
 }

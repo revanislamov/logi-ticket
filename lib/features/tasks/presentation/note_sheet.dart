@@ -69,7 +69,7 @@ class _NoteSheetState extends ConsumerState<_NoteSheet> with Submitting {
   }
 
   Future<void> _send() async {
-    if (busy || !_form.currentState!.validate()) return;
+    if (busy || !validForm(_form)) return;
     final sent = await submit(
       () => widget.onSubmit(_note.text.trim(), _photos),
     );

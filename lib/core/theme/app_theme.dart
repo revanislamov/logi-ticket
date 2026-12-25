@@ -30,7 +30,7 @@ abstract final class AppTheme {
         ).copyWith(
           primary: c.accent,
           onPrimary: c.onAccent,
-          surface: c.surface,
+          surface: c.sheet,
           onSurface: c.ink,
           onSurfaceVariant: c.inkMuted,
           outline: c.outline,
@@ -41,13 +41,14 @@ abstract final class AppTheme {
       FontWeight weight,
       double height, [
       double spacing = 0,
+      Color? color,
     ]) => TextStyle(
       fontFamily: 'Onest',
       fontSize: size,
       fontWeight: weight,
       height: height,
       letterSpacing: spacing,
-      color: c.ink,
+      color: color ?? c.ink,
     );
 
     final text = TextTheme(
@@ -55,8 +56,10 @@ abstract final class AppTheme {
       headlineMedium: style(24, FontWeight.w500, 1.2, -0.5),
       titleLarge: style(19, FontWeight.w500, 1.3, -0.2),
       titleMedium: style(16, FontWeight.w500, 1.35),
-      bodyLarge: style(16, FontWeight.w400, 1.45),
-      bodyMedium: style(15, FontWeight.w400, 1.4),
+      // Tapşırığın yazısı: kartda və səhifəsində.
+      titleSmall: style(17, FontWeight.w400, 1.45, 0, c.inkSoft),
+      bodyLarge: style(16, FontWeight.w400, 1.45, 0, c.inkSoft),
+      bodyMedium: style(15, FontWeight.w400, 1.4, 0, c.inkSoft),
       labelLarge: style(17, FontWeight.w600, 1.2),
       labelMedium: style(14, FontWeight.w600, 1.2),
       labelSmall: style(13, FontWeight.w500, 1.2),
@@ -94,40 +97,54 @@ abstract final class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size.square(AppSize.touch),
-          backgroundColor: c.surface,
           foregroundColor: c.ink,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: c.onAccentSoft),
+      ),
       chipTheme: ChipThemeData(
         color: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? c.accent : c.surfaceHigh,
+          (states) => states.contains(WidgetState.selected)
+              ? c.accentSoft
+              : c.surfaceHigh,
         ),
+        iconTheme: IconThemeData(color: c.inkMuted, size: 20),
         labelStyle: text.labelMedium!.copyWith(
           color: WidgetStateColor.resolveWith(
             (states) =>
-                states.contains(WidgetState.selected) ? c.onAccent : c.ink,
+                states.contains(WidgetState.selected) ? c.onAccentSoft : c.ink,
           ),
         ),
-        checkmarkColor: c.onAccent,
+        checkmarkColor: c.onAccentSoft,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         shape: pill,
-        side: BorderSide.none,
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? c.onAccentSoft
+                : Colors.transparent,
+          ),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: c.surfaceHigh,
+        backgroundColor: c.sheet,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSize.fieldRadius),
+          side: BorderSide(color: c.edge),
+        ),
         contentTextStyle: text.bodyLarge,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: c.surface,
+        backgroundColor: c.sheet,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: c.outline,
         constraints: const BoxConstraints(maxWidth: 640),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: c.surface,
+        backgroundColor: c.sheet,
         titleTextStyle: text.headlineMedium,
         contentTextStyle: text.bodyLarge,
       ),

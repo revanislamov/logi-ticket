@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'backdrop.dart';
 
 /// Alt menyusu olmayan səhifə: geri düyməsi, başlıq, sürüşən məzmun, alt panel.
 class PageFrame extends StatelessWidget {
@@ -14,6 +15,7 @@ class PageFrame extends StatelessWidget {
     this.bottom,
     this.maxWidth = 640,
     this.scroll = true,
+    this.onClose,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class PageFrame extends StatelessWidget {
   final double maxWidth;
   final bool scroll;
 
+  /// Verilsə, geri düyməsi səhifədən çıxmır, bunu çağırır (seçim rejimi).
+  final VoidCallback? onClose;
+
   static void leave(BuildContext context, String fallback) =>
       context.canPop() ? context.pop() : context.go(fallback);
 
@@ -38,73 +43,85 @@ class PageFrame extends StatelessWidget {
         child: child,
       ),
     );
-    return Scaffold(
-      body: SafeArea(
-        child: narrow(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSize.gutter,
-                  12,
-                  AppSize.gutter,
-                  12,
-                ),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    IconButton(
-                      tooltip: AppLocalizations.of(context).back,
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => leave(context, fallback),
-                    ),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: context.text.headlineMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    ...actions,
-                  ],
-                ),
-              ),
-              Expanded(
-                // ListView ekrandan çıxan sahəni silir və forma onu yoxlamır,
-                // ona görə Column.
-                child: scroll
-                    ? SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSize.gutter,
-                          4,
-                          AppSize.gutter,
-                          32,
-                        ),
-                        child: child,
-                      )
-                    : child,
-              ),
-              if (bottom case final bottom?)
+    final l = AppLocalizations.of(context);
+    final page = Scaffold(
+      body: Backdrop(
+        child: SafeArea(
+          child: narrow(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSize.gutter,
-                    8,
+                    12,
                     AppSize.gutter,
-                    16,
+                    12,
                   ),
-                  child: bottom,
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      IconButton(
+                        tooltip: onClose == null ? l.back : l.cancel,
+                        icon: Icon(
+                          onClose == null ? Icons.arrow_back : Icons.close,
+                        ),
+                        onPressed: onClose ?? () => leave(context, fallback),
+                      ),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: context.text.headlineMedium,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      ...actions,
+                    ],
+                  ),
                 ),
-            ],
+                Expanded(
+                  // ListView ekrandan çıxan sahəni silir və forma onu yoxlamır,
+                  // ona görə Column.
+                  child: scroll
+                      ? SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSize.gutter,
+                            4,
+                            AppSize.gutter,
+                            32,
+                          ),
+                          child: child,
+                        )
+                      : child,
+                ),
+                if (bottom case final bottom?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSize.gutter,
+                      8,
+                      AppSize.gutter,
+                      16,
+                    ),
+                    child: bottom,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
+    return PopScope(
+      canPop: onClose == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onClose?.call();
+      },
+      child: page,
+    );
   }
 }
 
-/// Yumru künclü tünd panel.
+/// Yumru künclü şəffaf panel.
 class Panel extends StatelessWidget {
   const Panel({
     required this.child,
@@ -120,7 +137,10 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.colors.surface,
-    borderRadius: BorderRadius.circular(AppSize.cardRadius),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSize.cardRadius),
+      side: BorderSide(color: context.colors.edge),
+    ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,

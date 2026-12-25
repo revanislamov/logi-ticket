@@ -29,7 +29,16 @@
   "signOut": "Sign out",
   "loginTitle": "Sign in",
   "loginAction": "Sign in",
-  "loginHelp": "Your company manager creates your account. Forgot your password? Ask them for a new one.",
+  "loginHelp": "Your company manager creates your account.",
+  "loginForgot": "Forgot password?",
+  "forgotTitle": "Ask for a new password",
+  "forgotBody": "An employee's request goes to the company manager, a manager's request goes to Area Ticket. They will tell you the new password.",
+  "forgotSend": "Send request",
+  "forgotSent": "Request sent",
+  "resetWaiting": "Needs a password",
+  "resetRequests": "Password requests",
+  "resetHelp": "Asked for a new password. First call a number you already know to confirm it is them, then set a new password below.",
+  "resetDismiss": "Dismiss request",
   "loginUsernameHint": "For example: elvin.logi",
   "noAccessTitle": "Your account is closed",
   "noAccessBody": "You don't have access to the app. If this looks wrong, tell your manager.",
@@ -62,9 +71,6 @@
   "fieldCustomerName": "Customer name",
   "fieldPhone": "Phone",
   "fieldAddress": "Address",
-  "fieldCreatedBy": "Created by",
-  "homeGreeting": "Hi, {name}",
-  "homeCount": "{count, plural, =0{No open tasks} one{{count} open task} other{{count} open tasks}}",
   "filterOpen": "Open ({count})",
   "filterBlocked": "Not finished ({count})",
   "filterDone": "Done",
@@ -216,10 +222,58 @@
   "errorInUse": "This role or group is in use. Move its people first.",
   "errorChanged": "The task has already changed. Check its current state.",
   "errorBadPhoto": "Couldn't add the photo. Choose a JPEG or PNG and check permissions.",
-  "errorBadLogo": "The logo must be a JPEG or PNG under 150 KB.",
+  "errorBadLogo": "Could not open the image. Choose a JPEG or PNG.",
   "errorNotAllowed": "You don't have permission to do this.",
   "errorInvalidInput": "Check the form: one of the fields isn't valid.",
   "errorNotAvailable": "The server isn't connected yet.",
   "errorCannotOpen": "Couldn't open this on your device.",
-  "errorUnknown": "That didn't work. Try again."
+  "errorUnknown": "That didn't work. Try again.",
+  "arrivalTitle": "Are you on site?",
+  "arrivalHelp": "Take a photo or send your current location. One is enough.",
+  "arrivalLocate": "Send my location",
+  "arrivalLocating": "Finding location…",
+  "arrivalLocated": "Location added, ±{meters} m",
+  "@arrivalLocated": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalRequired": "Add a photo or your location to start.",
+  "eventLocation": "View location (±{meters} m)",
+  "@eventLocation": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "messageCopy": "Copy",
+  "messageCopied": "Copied",
+  "messageDeleted": "Message deleted",
+  "errorLocationDenied": "Location is not allowed. Allow it in settings or take a photo.",
+  "errorLocationOff": "Location not found. Turn on location (GPS) or take a photo.",
+  "messagesSelected": "{count} selected",
+  "messageDeleteAsk": "{count, plural, =1{Delete message?} other{Delete {count} messages?}}",
+  "messageDeleteAll": "Delete for everyone",
+  "messageDeleteMine": "Delete for me",
+  "messageGone": "This message was deleted",
+  "messageGoneMine": "You deleted this message",
+  "messageGoneBy": "{name} deleted this message",
+  "logoAdjust": "Adjust",
+  "logoEditTitle": "Place the logo",
+  "logoEditHelp": "Drag the logo with a finger or mouse, zoom with the slider.",
+  "logoFrame": "Logo frame",
+  "logoZoom": "Zoom",
+  "logoCenter": "Center",
+  "logoGround": "Background",
+  "logoGroundLight": "White",
+  "logoGroundDark": "Dark",
+  "logoPreview": "How it looks in the app",
+  "logoRemoveAsk": "Remove the logo?",
+  "signOutAsk": "Sign out?",
+  "signOutHelp": "You will need your password to sign in again.",
+  "searchEmpty": "Nothing found",
+  "chatTask": "Task chat"
 }

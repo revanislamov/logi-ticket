@@ -97,8 +97,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginAction => 'Войти';
 
   @override
-  String get loginHelp =>
-      'Аккаунт открывает руководитель вашей компании. Забыли пароль? Попросите у него новый.';
+  String get loginHelp => 'Аккаунт открывает руководитель вашей компании.';
+
+  @override
+  String get loginForgot => 'Забыли пароль?';
+
+  @override
+  String get forgotTitle => 'Запросить новый пароль';
+
+  @override
+  String get forgotBody =>
+      'Запрос сотрудника получит руководитель компании, запрос руководителя — Area Ticket. Новый пароль вам сообщат они.';
+
+  @override
+  String get forgotSend => 'Отправить запрос';
+
+  @override
+  String get forgotSent => 'Запрос отправлен';
+
+  @override
+  String get resetWaiting => 'Просит пароль';
+
+  @override
+  String get resetRequests => 'Запросы пароля';
+
+  @override
+  String get resetHelp =>
+      'Просит новый пароль. Сначала позвоните по известному вам номеру и убедитесь, что это он, затем задайте новый пароль ниже.';
+
+  @override
+  String get resetDismiss => 'Закрыть запрос';
 
   @override
   String get loginUsernameHint => 'Например: elvin.logi';
@@ -203,33 +231,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fieldAddress => 'Адрес';
 
   @override
-  String get fieldCreatedBy => 'Создал';
-
-  @override
-  String homeGreeting(String name) {
-    return 'Здравствуйте, $name';
-  }
-
-  @override
-  String homeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count открытых задач',
-      few: '$count открытые задачи',
-      one: '$count открытая задача',
-      zero: 'Открытых задач нет',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String filterOpen(int count) {
+  String filterOpen(String count) {
     return 'Открытые ($count)';
   }
 
   @override
-  String filterBlocked(int count) {
+  String filterBlocked(String count) {
     return 'Не выполнены ($count)';
   }
 
@@ -727,7 +734,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось добавить фото. Выберите JPEG или PNG и проверьте разрешения.';
 
   @override
-  String get errorBadLogo => 'Логотип должен быть JPEG или PNG до 150 КБ.';
+  String get errorBadLogo =>
+      'Не удалось открыть изображение. Выберите JPEG или PNG.';
 
   @override
   String get errorNotAllowed => 'У вас нет доступа к этому действию.';
@@ -744,4 +752,126 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Не получилось. Попробуйте ещё раз.';
+
+  @override
+  String get arrivalTitle => 'Вы на объекте?';
+
+  @override
+  String get arrivalHelp =>
+      'Сделайте фото или отправьте своё местоположение. Достаточно одного.';
+
+  @override
+  String get arrivalLocate => 'Отправить местоположение';
+
+  @override
+  String get arrivalLocating => 'Определяем место…';
+
+  @override
+  String arrivalLocated(int meters) {
+    return 'Место определено, ±$meters м';
+  }
+
+  @override
+  String get arrivalRequired => 'Чтобы начать, добавьте фото или место.';
+
+  @override
+  String eventLocation(int meters) {
+    return 'Место на карте (±$meters м)';
+  }
+
+  @override
+  String get messageCopy => 'Копировать';
+
+  @override
+  String get messageCopied => 'Скопировано';
+
+  @override
+  String get messageDeleted => 'Сообщение удалено';
+
+  @override
+  String get errorLocationDenied =>
+      'Нет доступа к местоположению. Разрешите его в настройках или сделайте фото.';
+
+  @override
+  String get errorLocationOff =>
+      'Место не найдено. Включите геолокацию (GPS) или сделайте фото.';
+
+  @override
+  String messagesSelected(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String messageDeleteAsk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить сообщения ($count)?',
+      one: 'Удалить сообщение?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleteAll => 'Удалить у всех';
+
+  @override
+  String get messageDeleteMine => 'Удалить у меня';
+
+  @override
+  String get messageGone => 'Сообщение удалено';
+
+  @override
+  String get messageGoneMine => 'Вы удалили это сообщение';
+
+  @override
+  String messageGoneBy(String name) {
+    return '$name: сообщение удалено';
+  }
+
+  @override
+  String get logoAdjust => 'Поправить';
+
+  @override
+  String get logoEditTitle => 'Разместите логотип';
+
+  @override
+  String get logoEditHelp =>
+      'Двигайте логотип пальцем или мышью, увеличивайте ползунком.';
+
+  @override
+  String get logoFrame => 'Рамка логотипа';
+
+  @override
+  String get logoZoom => 'Масштаб';
+
+  @override
+  String get logoCenter => 'По центру';
+
+  @override
+  String get logoGround => 'Фон';
+
+  @override
+  String get logoGroundLight => 'Белый';
+
+  @override
+  String get logoGroundDark => 'Тёмный';
+
+  @override
+  String get logoPreview => 'Так будет в приложении';
+
+  @override
+  String get logoRemoveAsk => 'Удалить логотип?';
+
+  @override
+  String get signOutAsk => 'Выйти из аккаунта?';
+
+  @override
+  String get signOutHelp => 'Чтобы войти снова, понадобится пароль.';
+
+  @override
+  String get searchEmpty => 'Ничего не найдено';
+
+  @override
+  String get chatTask => 'Чат задачи';
 }

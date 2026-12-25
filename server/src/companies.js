@@ -116,17 +116,20 @@ async function saveCompany(uid, data) {
   return {};
 }
 
+/** `logo` yerləşdirilmiş kvadrat, `source` sonra yenidən yerləşdirmək üçün seçilən şəklin özü. */
 async function saveLogo(uid, data) {
-  v.body(data, ["companyId", "logo"]);
+  v.body(data, ["companyId", "logo", "source"]);
   const { companyId } = await companyManager(uid, data);
-  const ref = companyRef(companyId).collection("assets").doc("logo");
-  if (!v.has(data, "logo")) {
-    await ref.delete();
-    return {};
-  }
-  await ref.set({
-    data: v.image(data.logo, "logo", v.MAX_LOGO), at: FieldValue.serverTimestamp(),
-  });
+  const assets = companyRef(companyId).collection("assets");
+  const at = FieldValue.serverTimestamp();
+  const batch = db().batch();
+  if (v.has(data, "logo")) {
+    batch.set(assets.doc("logo"), { data: v.image(data.logo, "logo", v.MAX_LOGO), at });
+  } else batch.delete(assets.doc("logo"));
+  if (v.has(data, "logo") && v.has(data, "source")) {
+    batch.set(assets.doc("logoSource"), { data: v.image(data.source, "logo", v.MAX_PHOTO), at });
+  } else batch.delete(assets.doc("logoSource"));
+  await batch.commit();
   return {};
 }
 

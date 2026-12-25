@@ -40,6 +40,13 @@ abstract interface class UsersRepository {
     required bool active,
   });
   Future<void> setPassword(String companyId, String uid, String password);
+
+  /// "Parolu unutdum": girişsiz işləyir, parolu dəyişmir.
+  Future<void> askPasswordReset(String username);
+  Future<void> dismissReset(String companyId, String uid);
+
+  /// Yeni parol gözləyən rəhbərlər, bütün şirkətlərdən. Yalnız admin panelində.
+  Stream<List<AppUser>> watchManagerResets();
 }
 
 final usersRepositoryProvider = Provider<UsersRepository>(
@@ -51,6 +58,10 @@ final usersRepositoryProvider = Provider<UsersRepository>(
 
 final usersProvider = StreamProvider.autoDispose.family<List<AppUser>, String>(
   (ref, companyId) => ref.watch(usersRepositoryProvider).watchUsers(companyId),
+);
+
+final managerResetsProvider = StreamProvider.autoDispose<List<AppUser>>(
+  (ref) => ref.watch(usersRepositoryProvider).watchManagerResets(),
 );
 
 /// Öz şirkətinin işçiləri, bağlı hesablar da daxil (köhnə işlərdə adları var).
@@ -124,4 +135,29 @@ class FirebaseUsersRepository implements UsersRepository {
         'uid': uid,
         'password': password,
       });
+
+  @override
+  Future<void> askPasswordReset(String username) => _api.call(
+    'requestPasswordReset',
+    {'username': username.trim().toLowerCase()},
+  );
+
+  @override
+  Future<void> dismissReset(String companyId, String uid) =>
+      _api.call('dismissReset', {'companyId': companyId, 'uid': uid});
+
+  // Sorğusu olmayan sənəddə bu sahə yoxdur, ona görə nəticəyə düşmür.
+  @override
+  Stream<List<AppUser>> watchManagerResets() => _db
+      .collection('users')
+      .orderBy('resetAskedAt')
+      .snapshots()
+      .map(
+        (s) => [
+          for (final d in s.docs)
+            if (AppUser.fromMap(d.id, d.data()) case final user?
+                when user.isManager)
+              user,
+        ],
+      );
 }

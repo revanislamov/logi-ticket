@@ -29,7 +29,16 @@
   "signOut": "Выйти",
   "loginTitle": "Вход",
   "loginAction": "Войти",
-  "loginHelp": "Аккаунт открывает руководитель вашей компании. Забыли пароль? Попросите у него новый.",
+  "loginHelp": "Аккаунт открывает руководитель вашей компании.",
+  "loginForgot": "Забыли пароль?",
+  "forgotTitle": "Запросить новый пароль",
+  "forgotBody": "Запрос сотрудника получит руководитель компании, запрос руководителя — Area Ticket. Новый пароль вам сообщат они.",
+  "forgotSend": "Отправить запрос",
+  "forgotSent": "Запрос отправлен",
+  "resetWaiting": "Просит пароль",
+  "resetRequests": "Запросы пароля",
+  "resetHelp": "Просит новый пароль. Сначала позвоните по известному вам номеру и убедитесь, что это он, затем задайте новый пароль ниже.",
+  "resetDismiss": "Закрыть запрос",
   "loginUsernameHint": "Например: elvin.logi",
   "noAccessTitle": "Аккаунт закрыт",
   "noAccessBody": "У вас нет доступа к приложению. Если это ошибка, сообщите руководителю.",
@@ -62,9 +71,6 @@
   "fieldCustomerName": "Имя клиента",
   "fieldPhone": "Телефон",
   "fieldAddress": "Адрес",
-  "fieldCreatedBy": "Создал",
-  "homeGreeting": "Здравствуйте, {name}",
-  "homeCount": "{count, plural, =0{Открытых задач нет} one{{count} открытая задача} few{{count} открытые задачи} other{{count} открытых задач}}",
   "filterOpen": "Открытые ({count})",
   "filterBlocked": "Не выполнены ({count})",
   "filterDone": "Готовые",
@@ -216,10 +222,58 @@
   "errorInUse": "Роль или группа используется. Сначала измените сотрудников.",
   "errorChanged": "Задача уже изменилась. Проверьте её состояние.",
   "errorBadPhoto": "Не удалось добавить фото. Выберите JPEG или PNG и проверьте разрешения.",
-  "errorBadLogo": "Логотип должен быть JPEG или PNG до 150 КБ.",
+  "errorBadLogo": "Не удалось открыть изображение. Выберите JPEG или PNG.",
   "errorNotAllowed": "У вас нет доступа к этому действию.",
   "errorInvalidInput": "Проверьте данные: одно из полей заполнено неверно.",
   "errorNotAvailable": "Сервер ещё не подключён.",
   "errorCannotOpen": "Не удалось открыть на этом устройстве.",
-  "errorUnknown": "Не получилось. Попробуйте ещё раз."
+  "errorUnknown": "Не получилось. Попробуйте ещё раз.",
+  "arrivalTitle": "Вы на объекте?",
+  "arrivalHelp": "Сделайте фото или отправьте своё местоположение. Достаточно одного.",
+  "arrivalLocate": "Отправить местоположение",
+  "arrivalLocating": "Определяем место…",
+  "arrivalLocated": "Место определено, ±{meters} м",
+  "@arrivalLocated": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalRequired": "Чтобы начать, добавьте фото или место.",
+  "eventLocation": "Место на карте (±{meters} м)",
+  "@eventLocation": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "messageCopy": "Копировать",
+  "messageCopied": "Скопировано",
+  "messageDeleted": "Сообщение удалено",
+  "errorLocationDenied": "Нет доступа к местоположению. Разрешите его в настройках или сделайте фото.",
+  "errorLocationOff": "Место не найдено. Включите геолокацию (GPS) или сделайте фото.",
+  "messagesSelected": "Выбрано: {count}",
+  "messageDeleteAsk": "{count, plural, =1{Удалить сообщение?} other{Удалить сообщения ({count})?}}",
+  "messageDeleteAll": "Удалить у всех",
+  "messageDeleteMine": "Удалить у меня",
+  "messageGone": "Сообщение удалено",
+  "messageGoneMine": "Вы удалили это сообщение",
+  "messageGoneBy": "{name}: сообщение удалено",
+  "logoAdjust": "Поправить",
+  "logoEditTitle": "Разместите логотип",
+  "logoEditHelp": "Двигайте логотип пальцем или мышью, увеличивайте ползунком.",
+  "logoFrame": "Рамка логотипа",
+  "logoZoom": "Масштаб",
+  "logoCenter": "По центру",
+  "logoGround": "Фон",
+  "logoGroundLight": "Белый",
+  "logoGroundDark": "Тёмный",
+  "logoPreview": "Так будет в приложении",
+  "logoRemoveAsk": "Удалить логотип?",
+  "signOutAsk": "Выйти из аккаунта?",
+  "signOutHelp": "Чтобы войти снова, понадобится пароль.",
+  "searchEmpty": "Ничего не найдено",
+  "chatTask": "Чат задачи"
 }

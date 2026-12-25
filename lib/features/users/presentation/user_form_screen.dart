@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/busy_button.dart';
 import '../../../core/widgets/notice.dart';
@@ -11,7 +14,9 @@ import '../../../core/widgets/validators.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/app_user.dart';
+import '../../company/data/company_repository.dart';
 import '../../company/domain/company.dart';
+import '../../company/presentation/role_sheet.dart';
 import '../data/users_repository.dart';
 
 /// Mövcud işçini siyahıdan tapıb formanı açır.
@@ -29,7 +34,8 @@ class EditUserScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final users = ref.watch(usersProvider(company.id)).value;
+    final loaded = ref.watch(usersProvider(company.id));
+    final users = loaded.value;
     final user = users?.where((u) => u.uid == uid).firstOrNull;
     if (user != null) {
       return UserFormScreen(
@@ -43,7 +49,9 @@ class EditUserScreen extends ConsumerWidget {
     return PageFrame(
       title: '',
       fallback: fallback,
-      child: users == null
+      child: loaded.hasError
+          ? ErrorNotice(AppFailure.ofRead(loaded.error!).message(l))
+          : users == null
           ? const Loading()
           : CenteredNotice(
               icon: Icons.person_off_outlined,
@@ -82,6 +90,16 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen>
   late var _canCreate = widget.user?.canCreate ?? _role.canCreate;
   late var _active = widget.user?.active ?? true;
 
+  /// Burada açılan rol, şirkət sənədi yenilənənə qədər.
+  CompanyRole? _addedRole;
+
+  List<CompanyRole> get _roles => [
+    ...widget.company.roles,
+    if (_addedRole case final added?
+        when !widget.company.roles.any((r) => r.id == added.id))
+      added,
+  ];
+
   CompanyRole _initialRole() {
     final roles = widget.company.roles;
     return roles.firstWhere(
@@ -101,7 +119,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen>
   }
 
   Future<void> _submit() async {
-    if (busy || !_form.currentState!.validate()) return;
+    if (busy || !validForm(_form)) return;
     final l = AppLocalizations.of(context);
     final repository = ref.read(usersRepositoryProvider);
     final user = widget.user;
@@ -146,6 +164,56 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen>
     PageFrame.leave(context, widget.fallback);
   }
 
+  /// Yeni rol şirkətə dərhal yazılır və bu işçi üçün seçilir.
+  Future<void> _addRole() async {
+    final l = AppLocalizations.of(context);
+    final draft = (await showRoleSheet(context, null))?.role;
+    if (draft == null || !mounted) return;
+    final random = Random.secure();
+    final role = CompanyRole(
+      id: [for (var i = 0; i < 8; i++) random.nextInt(16).toRadixString(16)]
+          .join(),
+      name: draft.name,
+      level: draft.level,
+      canCreate: draft.canCreate,
+    );
+    final company = widget.company;
+    final saved = await submit(
+      () => ref
+          .read(companyRepositoryProvider)
+          .save(
+            company.id,
+            name: company.name,
+            roles: [...company.roles, role],
+            groups: company.groups,
+            jobTypes: company.jobTypes,
+          ),
+    );
+    if (!mounted) return;
+    if (!saved) {
+      showNote(context, (failure ?? AppFailure.unknown).message(l));
+      return;
+    }
+    setState(() {
+      _addedRole = role;
+      _role = role;
+      _canCreate = role.canCreate;
+    });
+  }
+
+  Future<void> _dismissReset() async {
+    final done = await submit(
+      () => ref
+          .read(usersRepositoryProvider)
+          .dismissReset(widget.company.id, widget.user!.uid),
+    );
+    // Xəta formanın sonunda qalır, düymə isə yuxarıdadır.
+    if (!done && mounted) {
+      final l = AppLocalizations.of(context);
+      showNote(context, (failure ?? AppFailure.unknown).message(l));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -167,6 +235,34 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen>
                 l.userLogin(user.username),
                 style: context.text.bodyLarge!.copyWith(
                   color: context.colors.inkMuted,
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (user?.resetAskedAt != null) ...[
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Icon(Icons.key_outlined, color: context.colors.accent),
+                        Expanded(
+                          child: Text(
+                            l.resetWaiting,
+                            style: context.text.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(l.resetHelp, style: context.text.bodyMedium),
+                    OutlinedButton(
+                      onPressed: busy ? null : _dismissReset,
+                      child: Text(l.resetDismiss),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -195,6 +291,41 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen>
                 validator: (v) => Validators.username(l, v),
               ),
             ],
+            if (!isSelf) ...[
+              const SizedBox(height: 28),
+              Text(l.fieldRole, style: context.text.titleLarge),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final role in _roles)
+                    ChoiceChip(
+                      showCheckmark: false,
+                      label: Text(role.name),
+                      selected: _role.id == role.id,
+                      onSelected: (_) => setState(() {
+                        _role = role;
+                        _canCreate = role.canCreate;
+                      }),
+                    ),
+                  ActionChip(
+                    avatar: const Icon(Icons.add),
+                    label: Text(l.roleAdd),
+                    onPressed: busy ? null : _addRole,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _role.level.help(l),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.inkMuted,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             const SizedBox(height: 16),
             PasswordField(
               controller: _password,
@@ -206,34 +337,6 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen>
                   ? null
                   : Validators.password(l, v),
             ),
-            if (!isSelf) ...[
-              const SizedBox(height: 28),
-              Text(l.fieldRole, style: context.text.titleLarge),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final role in widget.company.roles)
-                    ChoiceChip(
-                      showCheckmark: false,
-                      label: Text(role.name),
-                      selected: _role.id == role.id,
-                      onSelected: (_) => setState(() {
-                        _role = role;
-                        _canCreate = role.canCreate;
-                      }),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _role.level.help(l),
-                style: context.text.bodyMedium!.copyWith(
-                  color: context.colors.inkMuted,
-                ),
-              ),
-            ],
             if (widget.company.groups.isNotEmpty) ...[
               const SizedBox(height: 28),
               Text(l.fieldGroup, style: context.text.titleLarge),

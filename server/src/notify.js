@@ -32,13 +32,15 @@ const deviceId = (token) => createHash("sha256").update(token).digest("hex").sli
  * Tətbiq daxilində bildiriş yazır və telefona göndərir.
  * Eyni tapşırığın və ya söhbətin bildirişləri bir sənəddə yığılır.
  */
-async function notify({ to, key, kind, taskId = null, chatId = null, actor, text }) {
+async function notify({
+  to, key, kind, taskId = null, chatId = null, messageId = null, actor, text,
+}) {
   const targets = [...new Set(to)].filter((uid) => uid !== actor.uid);
   if (targets.length === 0) return;
   const batch = db().batch();
   for (const uid of targets) {
     batch.set(userRef(uid).collection("inbox").doc(key), {
-      kind, taskId, chatId, text: text.slice(0, 200), actorName: actor.name,
+      kind, taskId, chatId, messageId, text: text.slice(0, 200), actorName: actor.name,
       unread: FieldValue.increment(1), at: FieldValue.serverTimestamp(),
     }, { merge: true });
   }

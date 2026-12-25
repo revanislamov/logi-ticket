@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../core/location/location.dart';
 import '../../auth/domain/app_user.dart';
 import '../../company/domain/company.dart';
 import 'task_status.dart';
@@ -89,6 +90,19 @@ class Task {
   bool get isOpen => status != TaskStatus.done;
   bool isLate(DateTime now) => isOpen && dueAt != null && dueAt!.isBefore(now);
 
+  /// Axtarış: mətn, müştəri, ünvan, iş növü və ya nömrə.
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    return q.isEmpty ||
+        [
+          '№$number',
+          text,
+          customerName,
+          address,
+          jobType,
+        ].any((s) => s.toLowerCase().contains(q));
+  }
+
   // Düymələri göstərmək üçündür. Əsl yoxlama serverdədir
   // (`server/src/tasks.js`: canEdit, canWork).
   bool _leadBy(AppUser user) =>
@@ -99,9 +113,10 @@ class Task {
   bool canEdit(AppUser user) =>
       user.isManager || createdBy == user.uid || _leadBy(user);
 
-  bool canWork(AppUser user) =>
-      user.isManager ||
-      _leadBy(user) ||
+  bool canWork(AppUser user) => user.isManager || _leadBy(user) || isFor(user);
+
+  /// İş bu işçiyə və ya onun qrupuna verilib.
+  bool isFor(AppUser user) =>
       assigneeIds.contains(user.uid) ||
       (assigneeIds.isEmpty && groupId != null && user.groupId == groupId);
 }
@@ -155,6 +170,7 @@ class TaskEvent {
     required this.by,
     this.note = '',
     this.photoIds = const [],
+    this.location,
     this.at,
   });
 
@@ -167,6 +183,7 @@ class TaskEvent {
         for (final id in data['photoIds'] as List? ?? const [])
           if (id is String) id,
       ],
+      location: SitePoint.fromMap(data['location']),
       at: _time(data['at']),
     ),
     _ => null,
@@ -177,5 +194,8 @@ class TaskEvent {
   final String by;
   final String note;
   final List<String> photoIds;
+
+  /// "Başladım" anında işçinin yeri.
+  final SitePoint? location;
   final DateTime? at;
 }

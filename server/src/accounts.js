@@ -15,8 +15,8 @@ const LOGIN = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
 const EMAIL_DOMAIN = "areaticket.invalid";
 const loginEmail = (username) => `${username}@${EMAIL_DOMAIN}`;
 
-function login(data, key = "username") {
-  const value = v.text(data, key, { min: 2, max: 30 }).toLowerCase();
+function login(data, key = "username", max = 30) {
+  const value = v.text(data, key, { min: 2, max }).toLowerCase();
   if (!LOGIN.test(value)) throw invalid(key);
   return value;
 }
@@ -120,6 +120,35 @@ async function setPassword(uid, data) {
   if (!snap.exists || snap.get("companyId") !== actor.companyId) throw missing("user");
   await getAuth().updateUser(target, { password });
   await getAuth().revokeRefreshTokens(target);
+  await snap.ref.update({ resetAskedAt: FieldValue.delete() });
+  return {};
+}
+
+/**
+ * "Parolu unutdum": girişsiz çağırılır, parola toxunmur, yalnız sorğu qoyur.
+ * Rəhbərin sorğusunu platforma admini, işçininkini şirkətinin rəhbəri görür.
+ * Cavab həmişə eynidir ki, kənar adam hansı hesabın olduğunu öyrənməsin.
+ */
+async function requestPasswordReset(_, data) {
+  v.body(data, ["username"]);
+  // Tam giriş adı: ad, nöqtə və şirkətin kodu.
+  const username = login(data, "username", 47);
+  const { docs: [user] } = await db().collection("users")
+    .where("username", "==", username).limit(1).get();
+  if (user?.get("active") && !user.get("resetAskedAt")) {
+    await user.ref.update({ resetAskedAt: FieldValue.serverTimestamp() });
+  }
+  return {};
+}
+requestPasswordReset.open = true;
+
+/** Parolu dəyişmədən sorğunu bağlamaq: işçi parolu xatırlayıb və ya sorğu saxtadır. */
+async function dismissReset(uid, data) {
+  v.body(data, ["companyId", "uid"]);
+  const actor = await companyManager(uid, data);
+  const snap = await userRef(v.id(data, "uid")).get();
+  if (!snap.exists || snap.get("companyId") !== actor.companyId) throw missing("user");
+  await snap.ref.update({ resetAskedAt: FieldValue.delete() });
   return {};
 }
 
@@ -148,6 +177,7 @@ async function removeDevice(uid, data) {
 }
 
 module.exports = {
-  createUser, updateUser, setPassword, registerDevice, removeDevice,
+  createUser, updateUser, setPassword, requestPasswordReset, dismissReset,
+  registerDevice, removeDevice,
   openAccount, access, login, loginEmail,
 };
